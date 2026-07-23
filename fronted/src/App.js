@@ -5,7 +5,7 @@ import "swiper/css/pagination";
 import AnnouncementBar from "./component/AnnouncementBar";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer";
-import Home from "./Page/Home";
+import Home from "./page/Home.jsx";;
 
 function App() {
   return (
