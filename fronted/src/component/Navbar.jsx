@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StaticData from "../assets/assets";
-import staticData from "../data/staticdata";
+import { staticData } from "../data/staticdata";
 import {
   BagIcon,
   HeartIcon,

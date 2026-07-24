@@ -5,44 +5,15 @@ import {
   FiMapPin,
   FiPhone,
 } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import {
-  FaFacebookF,
-  FaInstagram,
-  FaWhatsapp,
-  FaYoutube,
-} from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
-
-const STORE_ADDRESS =
-  "BF3-01 First Floor Northern Ext. Commercial, Gate No 1, Bahria Orchard, Raiwind Road, Lahore.";
-
-const STORE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  customerLinks,
+  shopLinks,
+  socialLinks,
   STORE_ADDRESS,
-)}`;
+  STORE_MAP_URL
+} from "../data/staticdata";
 
-const shopLinks = [
-  { label: "New arrivals", href: "#new-arrivals" },
-  { label: "Pure attars", href: "#pure-attars" },
-  { label: "Premium perfumes", href: "#new-arrivals" },
-  { label: "Bakhoor", href: "#bakhoor" },
-  { label: "Best sellers", href: "#best-sellers" },
-];
-
-const customerLinks = [
-  { label: "Contact us", href: "#visit-shop" },
-  { label: "Customer reviews", href: "#customer-reviews" },
-  { label: "Shipping policy", href: "/shipping-policy" },
-  { label: "Privacy policy", href: "/privacy-policy" },
-  { label: "Terms & conditions", href: "/terms-and-conditions" },
-  { label: "Return & refund policy", href: "/return-refund-policy" },
-];
-
-const socialLinks = [
-  { label: "Facebook", href: "https://www.facebook.com", icon: FaFacebookF },
-  { label: "Instagram", href: "https://www.instagram.com", icon: FaInstagram },
-  { label: "YouTube", href: "https://www.youtube.com", icon: FaYoutube },
-  { label: "X", href: "https://x.com", icon: FaXTwitter },
-];
 
 function FooterLink({ href, label }) {
   return (
@@ -128,7 +99,7 @@ function SocialLinks() {
     <div>
       <SectionHeading>Follow us</SectionHeading>
       <ul className="mt-5 flex flex-wrap gap-2.5">
-        {socialLinks.map(({ href, icon: Icon, label }) => (
+        {socialLinks?.map(({ href, icon: Icon, label }) => (
           <li key={label}>
             <a
               aria-label={`Follow Al Firdous Fragrances on ${label}`}
@@ -305,10 +276,7 @@ const Footer = () => {
             />
           </nav>
 
-          <nav
-            aria-label="Footer shop navigation"
-            className="hidden md:block"
-          >
+          <nav aria-label="Footer shop navigation" className="hidden md:block">
             <SectionHeading>Shop by</SectionHeading>
             <LinkList items={shopLinks} />
           </nav>
@@ -329,8 +297,10 @@ const Footer = () => {
       </div>
 
       <div className="bg-white border-t border-white/10">
-        <div className="mx-auto flex justify-center items-center max-w-[90rem] flex-col gap-3 px-5 py-5 
-        text-sm font-medium text-gray-900 sm:px-8 lg:px-10 xl:px-12">
+        <div
+          className="mx-auto flex justify-center items-center max-w-[90rem] flex-col gap-3 px-5 py-5 
+        text-sm font-medium text-gray-900 sm:px-8 lg:px-10 xl:px-12"
+        >
           <p>
             &copy; {currentYear} Al Firdous Fragrances. All rights reserved.
           </p>
