@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { FiEye, FiHeart } from "react-icons/fi";
 
 const priceFormatter = new Intl.NumberFormat("en-PK");
@@ -6,12 +7,15 @@ const priceFormatter = new Intl.NumberFormat("en-PK");
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
 
 const NewArrivalSliderCard = ({
+  isWishlisted: controlledWishlistState,
   product,
   onAddToCart,
   onAddToWishlist,
+  onNavigate,
   onQuickView,
 }) => {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [localWishlistState, setLocalWishlistState] = useState(false);
+  const isWishlisted = controlledWishlistState ?? localWishlistState;
 
   const {
     badge,
@@ -31,6 +35,7 @@ const NewArrivalSliderCard = ({
     compareAtPrice && compareAtPrice > price
       ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
       : null;
+  const productPath = product.productPath || `/products/${product.slug || product.id}`;
 
   const releasePointerFocus = (event) => {
     if (event.detail > 0) event.currentTarget.blur();
@@ -38,7 +43,11 @@ const NewArrivalSliderCard = ({
 
   const handleWishlist = (event) => {
     const nextWishlistState = !isWishlisted;
-    setIsWishlisted(nextWishlistState);
+
+    if (controlledWishlistState === undefined) {
+      setLocalWishlistState(nextWishlistState);
+    }
+
     onAddToWishlist?.(product, nextWishlistState);
     releasePointerFocus(event);
   };
@@ -49,8 +58,14 @@ const NewArrivalSliderCard = ({
   };
 
   return (
-    <article className="flex flex-col h-full min-w-0 bg-white cursor-pointer group">
-      <div className="relative isolate aspect-square overflow-hidden bg-neutral-100 [transform:translateZ(0)]">
+    <article className="group relative flex h-full min-w-0 cursor-pointer flex-col bg-white">
+      <Link
+        aria-label={`View full details for ${name}`}
+        className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950"
+        onClick={onNavigate}
+        to={productPath}
+      />
+      <div className="pointer-events-none relative z-20 isolate aspect-square overflow-hidden bg-neutral-100 [transform:translateZ(0)]">
         <img
           alt={imageAlt || name}
           className={`h-full w-full transform-gpu object-cover transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden] ${
@@ -90,7 +105,7 @@ const NewArrivalSliderCard = ({
         )}
 
         <div
-          className={`absolute left-1 sm:left-3 z-20 flex flex-col gap-2 opacity-100 transition-[opacity,transform] duration-300 sm:pointer-events-none sm:-translate-x-2 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
+          className={`pointer-events-auto absolute left-1 sm:left-3 z-20 flex flex-col gap-2 opacity-100 transition-[opacity,transform] duration-300 sm:pointer-events-none sm:-translate-x-2 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
             badge ? "top-10" : "top-3"
           }`}
         >
@@ -153,7 +168,7 @@ const NewArrivalSliderCard = ({
 
         <button
           aria-label={`Add ${name} to cart`}
-          className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-gray-900 bg-neutral-900 px-5 
+          className="relative z-20 mt-auto inline-flex w-full items-center justify-center rounded-full border border-gray-900 bg-neutral-900 px-5
           py-2 sm:py-3 text-sm font-semibold leading-5 text-white transition-[background-color,color,box-shadow] duration-300 hover:bg-white hover:text-neutral-950
            hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed
             disabled:border-neutral-300 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:shadow-none"

@@ -1,5 +1,6 @@
 import BlueManWithPerfume from "../assets/hero/wave-fragrance-clean.png";
 import PerfumeBottles from "../assets/hero/fragrance-oils-clean.png";
+import MughalProductImage from "../assets/products/mughal/mughal-packshot.png";
 import assets from "../assets/assets" 
 
 export const heroSlides = [
@@ -63,7 +64,7 @@ export const CollectionData= [
 export const newArrivalProducts = [
   {
     id: "wave-edp",
-    slug: "wave-edp-by-usman-baig",
+    slug: "sahiba-edp-by-al-firdous",
     name: "Sahiba EDP By Al-Firdous Fragrances",
     category: "Eau de Parfum",
     size: "50 ml",
@@ -250,6 +251,17 @@ export const newArrivalSliderPromo = {
 };
 
 export const newArrivalSliderProducts = [
+  {
+    id: "perfume-mughal",
+    categoryId: "perfumes",
+    name: "Mughal",
+    image: MughalProductImage,
+    imageAlt: "Mughal Eau de Toilette bottle and presentation box",
+    productPath: "/products/mughal",
+    price: 5000,
+    badge: "Signature",
+    inStock: true,
+  },
   {
     id: "perfume-wave-edp",
     categoryId: "perfumes",

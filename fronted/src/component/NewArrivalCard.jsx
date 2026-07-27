@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { FiEye, FiHeart } from "react-icons/fi";
 
 const priceFormatter = new Intl.NumberFormat("en-PK");
@@ -12,6 +14,8 @@ const NewArrivalCard = ({
   onQuickView,
 }) => {
   const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
+  const [selectedSize, setSelectedSize] = useState("");
 
   const {
     badge,
@@ -34,6 +38,14 @@ const NewArrivalCard = ({
     compareAtPrice && compareAtPrice > price
       ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
       : null;
+  const productPath = product.productPath || `/products/${product.slug || product.id}`;
+  const isQuickAdd = ctaLabel?.toLowerCase().includes("quick");
+  const quickAddSizes =
+    product.availableSizes ||
+    (category?.toLowerCase().includes("bakhoor") ||
+    category?.toLowerCase().includes("home fragrance")
+      ? ["25 g", "50 g", "100 g"]
+      : ["3 ml", "6 ml", "12 ml"]);
 
   const releasePointerFocus = (event) => {
     if (event.detail > 0) event.currentTarget.blur();
@@ -51,9 +63,29 @@ const NewArrivalCard = ({
     releasePointerFocus(event);
   };
 
+  const handleCartAction = () => {
+    if (isQuickAdd && !isQuickAddOpen) {
+      setIsQuickAddOpen(true);
+      return;
+    }
+
+    if (isQuickAdd && !selectedSize) return;
+
+    onAddToCart?.({
+      ...product,
+      availableSizes: quickAddSizes,
+      selectedSize: selectedSize || size,
+    });
+  };
+
   return (
-    <article className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] duration-500 ease-out hover:border-neutral-300 hover:shadow-[0_18px_45px_rgba(0,0,0,0.1)] sm:rounded-2xl sm:p-3">
-      <div className="relative isolate aspect-square overflow-hidden rounded-lg bg-neutral-100 [transform:translateZ(0)] sm:rounded-xl">
+    <article className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white p-2 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-[border-color,box-shadow] duration-500 ease-out hover:border-neutral-300 hover:shadow-[0_18px_45px_rgba(0,0,0,0.1)] sm:rounded-2xl sm:p-3">
+      <Link
+        aria-label={`View full details for ${name}`}
+        className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950 sm:rounded-2xl"
+        to={productPath}
+      />
+      <div className="pointer-events-none relative z-20 isolate aspect-square overflow-hidden rounded-lg bg-neutral-100 [transform:translateZ(0)] sm:rounded-xl">
         <img
           alt={imageAlt || name}
           className={`h-full w-full scale-100 transform-gpu object-cover transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden] ${
@@ -91,7 +123,7 @@ const NewArrivalCard = ({
         )}
 
         <div
-          className={`absolute left-2 z-20 flex flex-col gap-1.5 opacity-100 transition-[opacity,transform] duration-300 sm:pointer-events-none sm:left-3 sm:-translate-x-2 sm:gap-2 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
+          className={`pointer-events-auto absolute left-2 z-20 flex flex-col gap-1.5 opacity-100 transition-[opacity,transform] duration-300 sm:pointer-events-none sm:left-3 sm:-translate-x-2 sm:gap-2 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
             badge ? "top-12 sm:top-14" : "top-2 sm:top-3"
           }`}
         >
@@ -165,20 +197,65 @@ const NewArrivalCard = ({
           </span>
         </div>
 
+        <AnimatePresence initial={false}>
+          {isQuickAdd && isQuickAddOpen && (
+            <motion.fieldset
+              animate={{ height: "auto", marginBottom: 12, opacity: 1 }}
+              className="relative z-20 overflow-hidden"
+              exit={{ height: 0, marginBottom: 0, opacity: 0 }}
+              initial={{ height: 0, marginBottom: 0, opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <legend className="sr-only">
+                Choose a size for {name}
+              </legend>
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                {quickAddSizes.map((quickAddSize) => {
+                  const isSelected = selectedSize === quickAddSize;
+
+                  return (
+                    <button
+                      aria-pressed={isSelected}
+                      className={`min-h-9 rounded-md border px-1 text-[10px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-1 sm:min-h-11 sm:text-xs ${
+                        isSelected
+                          ? "border-neutral-950 bg-neutral-950 text-white"
+                          : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-950"
+                      }`}
+                      key={quickAddSize}
+                      onClick={() => setSelectedSize(quickAddSize)}
+                      type="button"
+                    >
+                      {quickAddSize}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.fieldset>
+          )}
+        </AnimatePresence>
+
         <button
-          aria-label={`${ctaLabel} - ${name}`}
-          className="mt-auto inline-flex  w-full items-center justify-center rounded-full 
+          aria-label={`${
+            isQuickAdd && isQuickAddOpen ? "Add to cart" : ctaLabel
+          } - ${name}`}
+          className="relative z-20 mt-auto inline-flex w-full items-center justify-center rounded-full
           border border-neutral-950 bg-gray-900 px-3 py-2 text-xs font-semibold leading-4
            text-white transition-[background-color,color,box-shadow] duration-500 hover:bg-white
             hover:text-neutral-950 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2
              focus-visible:ring-neutral-950 focus-visible:ring-offset-2 disabled:cursor-not-allowed
               disabled:border-neutral-300 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:shadow-none 
               sm:min-h-12 sm:px-5 sm:py-3 sm:text-sm sm:leading-5"
-          disabled={!inStock}
-          onClick={() => onAddToCart?.(product)}
+          disabled={!inStock || (isQuickAdd && isQuickAddOpen && !selectedSize)}
+          onClick={handleCartAction}
           type="button"
         >
-          {inStock ? ctaLabel : "Sold Out"}
+          {inStock
+            ? isQuickAdd && isQuickAddOpen
+              ? selectedSize
+                ? "Add to Cart"
+                : "Select a Size"
+              : ctaLabel
+            : "Sold Out"}
         </button>
       </div>
     </article>

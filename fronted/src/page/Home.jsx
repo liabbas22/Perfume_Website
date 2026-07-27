@@ -9,8 +9,10 @@ import NewPerfume from "../component/NewPerfume";
 import ProductQuickView from "../component/ProductQuickView";
 import PureAttarCollection from "../component/PureAttarCollection";
 import VisitShop from "../component/VisitShop";
+import { useCart } from "../context/CartContext";
 
 const Home = () => {
+  const { addItem } = useCart();
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
@@ -32,15 +34,22 @@ const Home = () => {
       <HeroSection />
       <Features />
       <Collections />
-      <NewArrivalCollection onQuickView={openQuickView} />
-      <PureAttarCollection onQuickView={openQuickView} />
+      <NewArrivalCollection
+        onAddToCart={addItem}
+        onQuickView={openQuickView}
+      />
+      <PureAttarCollection
+        onAddToCart={addItem}
+        onQuickView={openQuickView}
+      />
       <NewPerfume />
-      <NewArrivals onQuickView={openQuickView} />
+      <NewArrivals onAddToCart={addItem} onQuickView={openQuickView} />
       <CustomersReviews/>
       <VisitShop/>
       <ProductQuickView
         isOpen={isQuickViewOpen}
         onAfterClose={clearQuickViewProduct}
+        onAddToCart={addItem}
         onClose={closeQuickView}
         product={quickViewProduct}
       />

@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import StaticData from "../assets/assets";
+import { useCart } from "../context/CartContext";
 import { staticData } from "../data/staticdata";
 import {
   BagIcon,
@@ -10,6 +11,8 @@ import {
   UserIcon,
   UserPlusIcon,
 } from "../data/navbarIcons";
+import { IoClose } from "react-icons/io5";
+import SearchOverlay from "./search/SearchOverlay";
 
 const navigationItems = staticData.navigation;
 
@@ -21,15 +24,16 @@ function CountBadge({ count = 0 }) {
   );
 }
 
-function IconButton({ label, children, showCount = false, className = "" }) {
+function IconButton({ label, children, className = "", count, onClick }) {
   return (
     <button
       aria-label={label}
       className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-neutral-950 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 ${className}`}
+      onClick={onClick}
       type="button"
     >
       {children}
-      {showCount && <CountBadge />}
+      {count > 0 && <CountBadge count={count} />}
     </button>
   );
 }
@@ -82,7 +86,10 @@ function MobileNavLink({ item, onClick }) {
           </span>
         )}
       </span>
-      <span aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1">
+      <span
+        aria-hidden="true"
+        className="text-lg transition-transform group-hover:translate-x-1"
+      >
         →
       </span>
     </a>
@@ -106,6 +113,8 @@ function DrawerUtilityLink({ children, label, onClick, to }) {
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { itemCount, openCart } = useCart();
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -125,6 +134,16 @@ export default function Navbar() {
   }, [isMenuOpen]);
 
   const closeMenu = () => setIsMenuOpen(false);
+  const closeSearch = useCallback(() => setIsSearchOpen(false), []);
+  const openSearch = () => {
+    setIsMenuOpen(false);
+    setIsSearchOpen(true);
+  };
+  const handleOpenCart = () => {
+    setIsMenuOpen(false);
+    setIsSearchOpen(false);
+    openCart();
+  };
 
   return (
     <>
@@ -139,14 +158,16 @@ export default function Navbar() {
               <button
                 aria-controls="mobile-navigation"
                 aria-expanded={isMenuOpen}
-                aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                aria-label={
+                  isMenuOpen ? "Close navigation menu" : "Open navigation menu"
+                }
                 className="inline-flex items-center justify-center transition-colors rounded-full h-11 w-11 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
                 onClick={() => setIsMenuOpen((open) => !open)}
                 type="button"
               >
                 <MenuIcon open={isMenuOpen} />
               </button>
-              <IconButton label="View wishlist" showCount>
+              <IconButton label="View wishlist">
                 <HeartIcon />
               </IconButton>
             </div>
@@ -155,22 +176,25 @@ export default function Navbar() {
               <BrandLogo />
             </div>
 
-            <nav
-              aria-label="Primary navigation"
-              className="hidden xl:block"
-            >
+            <nav aria-label="Primary navigation" className="hidden xl:block">
               <div className="flex items-center gap-5 2xl:gap-7">
-                {navigationItems.map((item) => (
-                  <DesktopNavLink item={item} key={item.label} />
+                {navigationItems?.map((item) => (
+                  <DesktopNavLink item={item} key={item?.label} />
                 ))}
               </div>
             </nav>
 
             <div className="flex items-center justify-self-end xl:hidden">
-              <IconButton label="Search">
+              <IconButton label="Search" onClick={openSearch}>
                 <SearchIcon />
               </IconButton>
-              <IconButton label="View shopping bag" showCount>
+              <IconButton
+                count={itemCount}
+                label={`View shopping cart with ${itemCount} ${
+                  itemCount === 1 ? "item" : "items"
+                }`}
+                onClick={handleOpenCart}
+              >
                 <BagIcon />
               </IconButton>
             </div>
@@ -185,13 +209,19 @@ export default function Navbar() {
               >
                 Sign in
               </Link>
-              <IconButton label="Search">
+              <IconButton label="Search" onClick={openSearch}>
                 <SearchIcon />
               </IconButton>
-              <IconButton label="View wishlist" showCount>
+              <IconButton label="View wishlist">
                 <HeartIcon />
               </IconButton>
-              <IconButton label="View shopping bag" showCount>
+              <IconButton
+                count={itemCount}
+                label={`View shopping cart with ${itemCount} ${
+                  itemCount === 1 ? "item" : "items"
+                }`}
+                onClick={handleOpenCart}
+              >
                 <BagIcon />
               </IconButton>
             </div>
@@ -211,24 +241,31 @@ export default function Navbar() {
         aria-hidden={!isMenuOpen}
         aria-label="Mobile navigation"
         aria-modal={isMenuOpen ? "true" : undefined}
-        className={`fixed bottom-0 left-0 top-[76px] z-50 w-[min(88vw,390px)] bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-out xl:hidden ${
+        className={`fixed bottom-0 left-0 top-0 z-[999] w-[min(88vw,390px)] bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-out xl:hidden ${
           isMenuOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
         id="mobile-navigation"
         role="dialog"
       >
         <div className="flex flex-col h-full px-6 pt-3 pb-8 overflow-y-auto sm:px-8">
+
+      <div className="flex items-start justify-between"><h3 className="mb-4 text-xl">Menu</h3>
+                  <IoClose
+              onClick={closeMenu}
+            className="w-6 h-6 border-2 border-gray-900 rounded-full "></IoClose>
+      </div>
           <nav aria-label="Mobile primary navigation">
-            {navigationItems.map((item) => (
-              <MobileNavLink item={item} key={item.label} onClick={closeMenu} />
+            {navigationItems?.map((item) => (
+              <MobileNavLink item={item} key={item?.label} onClick={closeMenu} />
             ))}
           </nav>
 
-          <nav
-            aria-label="Account navigation"
-            className="border-neutral-200"
-          >
-            <DrawerUtilityLink label="Sign in" onClick={closeMenu} to="/sign-in">
+          <nav aria-label="Account navigation" className="absolute bottom-5 border-neutral-200">
+            <DrawerUtilityLink
+              label="Sign in"
+              onClick={closeMenu}
+              to="/sign-in"
+            >
               <UserIcon className="h-[20px] w-[20px]" />
             </DrawerUtilityLink>
 
@@ -239,12 +276,18 @@ export default function Navbar() {
             >
               <UserPlusIcon className="h-[20px] w-[20px]" />
             </DrawerUtilityLink>
-            <DrawerUtilityLink label="Wishlist" onClick={closeMenu} to="/wishlist">
+            <DrawerUtilityLink
+              label="Wishlist"
+              onClick={closeMenu}
+              to="/wishlist"
+            >
               <HeartIcon className="h-[20px] w-[20px]" />
             </DrawerUtilityLink>
           </nav>
         </div>
       </aside>
+
+      <SearchOverlay isOpen={isSearchOpen} onClose={closeSearch} />
     </>
   );
 }

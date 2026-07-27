@@ -41,9 +41,9 @@ const NewArrivalCollection = ({
 
   return (
     <section
-      aria-labelledby="pure-attars-heading"
+      aria-labelledby="new-arrival-collection-heading"
       className="bg-[#fafafa] px-4 py-10 sm:px-6 sm:py-8 lg:px-8 lg:py-16"
-      id="pure-attars"
+      id="new-arrival-collection"
     >
       <div className=" mx-auto max-w-[90rem]">
         <div className="flex items-center gap-4 mb-10 sm:gap-7 lg:mb-12">
@@ -52,7 +52,7 @@ const NewArrivalCollection = ({
           <div className="max-w-[18rem] text-center sm:max-w-md">
             <h2
               className="text-3xl font-bold leading-[1.05] tracking-wide text-gray-900"
-              id="pure-attars-heading"
+              id="new-arrival-collection-heading"
             >
               New Arrivals <br /> Collection
             </h2>
