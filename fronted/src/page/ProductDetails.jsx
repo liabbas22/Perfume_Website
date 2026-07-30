@@ -10,14 +10,20 @@ import ProductRail from "../component/product/ProductRail";
 import ProductReviews from "../component/product/ProductReviews";
 import {
   getProductBySlug,
-  getRecentlyViewedProducts,
   getRelatedProducts,
   getReviewsForProduct,
 } from "../data/productDetailsData";
 import { useCart } from "../context/CartContext";
+import { useRecentlyViewed } from "../context/RecentlyViewedContext";
+import useProductOrigin from "../hooks/useProductOrigin";
 
 const ProductDetails = () => {
   const { addItem } = useCart();
+  const {
+    recentlyViewedProducts: recentlyViewedHistory,
+    trackProduct,
+  } = useRecentlyViewed();
+  const productOrigin = useProductOrigin();
   const { slug } = useParams();
   const product = useMemo(() => getProductBySlug(slug), [slug]);
   const reviews = useMemo(() => getReviewsForProduct(product), [product]);
@@ -25,10 +31,7 @@ const ProductDetails = () => {
     () => getRelatedProducts(product),
     [product],
   );
-  const recentlyViewedProducts = useMemo(
-    () => getRecentlyViewedProducts(product),
-    [product],
-  );
+  const recentlyViewedProducts = recentlyViewedHistory.slice(0, 8);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
@@ -58,6 +61,10 @@ const ProductDetails = () => {
       document.title = previousTitle;
     };
   }, [product]);
+
+  useEffect(() => {
+    if (product) trackProduct(product);
+  }, [product, trackProduct]);
 
   if (!product) {
     return (
@@ -100,26 +107,30 @@ const ProductDetails = () => {
               <li aria-hidden="true">
                 <FiChevronRight className="w-4 h-4" />
               </li>
-              <li>
-                <a
-                  className="transition-colors rounded-sm hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
-                  href="/#new-arrivals"
-                >
-                  Products
-                </a>
-              </li>
-              <li aria-hidden="true">
-                <FiChevronRight className="w-4 h-4" />
-              </li>
+              {productOrigin.pathname !== "/" && (
+                <>
+                  <li>
+                    <Link
+                      className="transition-colors rounded-sm hover:text-neutral-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
+                      to={productOrigin.pathname}
+                    >
+                      {productOrigin.label}
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">
+                    <FiChevronRight className="w-4 h-4" />
+                  </li>
+                </>
+              )}
               <li aria-current="page" className="font-medium text-neutral-950">
-                {product.name}
+                {product?.name}
               </li>
             </ol>
           </nav>
 
           <div className="mt-7 grid items-start gap-10 xl:grid-cols-[minmax(0,1.08fr)_minmax(25rem,0.92fr)] xl:gap-14 2xl:gap-20">
             <ProductGallery
-              images={product.gallery}
+              images={product?.gallery}
               productName={product?.name}
             />
 

@@ -4,7 +4,15 @@ import MughalProductImage from "../assets/products/mughal/mughal-packshot.png";
 import assets from "../assets/assets" 
 
 export const heroSlides = [
+    
     {
+    id: "suleman-fragrance-banner",
+    image: assets?.Hasnat_Perfume,
+    imageAlt:
+      "Al Firdous Sahiba, Noire and Zareen Eau de Parfum collection",
+    objectFit: "fill",
+    objectPosition: "center center",
+  },{
     id: "suleman-fragrance-banner",
     image: assets?.Suleman_Banner1,
     imageAlt:

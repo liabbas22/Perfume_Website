@@ -539,14 +539,3 @@ export const getRelatedProducts = (product, limit = 6) => {
 
   return [...sameCategory, ...remainingProducts].slice(0, limit);
 };
-
-export const getRecentlyViewedProducts = (product, limit = 6) => {
-  if (!product) return [];
-
-  const preferredProducts = [
-    product,
-    ...productCatalog.filter((candidate) => candidate.slug !== product.slug),
-  ];
-
-  return preferredProducts.slice(0, limit);
-};

@@ -1,7 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
+import {
+  overlayMotion,
+  rightDrawerVariants,
+} from "../../animation/overlayMotion";
 import { useCart } from "../../context/CartContext";
 import { productCatalog } from "../../data/productDetailsData";
 import useMediaQuery from "../../hooks/useMediaQuery";
@@ -15,8 +19,7 @@ const SearchOverlay = ({ isOpen, onClose }) => {
   const { addItem } = useCart();
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
-  const isDesktop = useMediaQuery("(min-width: 1024px)");
-  const shouldReduceMotion = useReducedMotion();
+  const isExpandedLayout = useMediaQuery("(min-width: 640px)");
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [wishlistedProducts, setWishlistedProducts] = useState(() => new Set());
@@ -78,19 +81,22 @@ const SearchOverlay = ({ isOpen, onClose }) => {
 
   if (typeof document === "undefined") return null;
 
-  const panelMotion = shouldReduceMotion
-    ? {}
-    : isDesktop
-      ? {
-          initial: { opacity: 0, scale: 0.992, y: -24 },
-          animate: { opacity: 1, scale: 1, y: 0 },
-          exit: { opacity: 0, scale: 0.992, y: -18 },
-        }
-      : {
-          initial: { opacity: 0.75, x: "100%" },
-          animate: { opacity: 1, x: 0 },
-          exit: { opacity: 0.75, x: "100%" },
-        };
+  const panelVariants = isExpandedLayout
+    ? {
+        closed: {
+          opacity: 0,
+          scale: 0.98,
+          y: -22,
+          transition: overlayMotion.close,
+        },
+        open: {
+          opacity: 1,
+          scale: 1,
+          y: 0,
+          transition: overlayMotion.open,
+        },
+      }
+    : rightDrawerVariants;
 
   return createPortal(
     <>
@@ -99,30 +105,38 @@ const SearchOverlay = ({ isOpen, onClose }) => {
           <motion.div
             animate={{ opacity: 1 }}
             aria-label="Product search overlay"
-            className="fixed inset-0 z-[80] flex justify-end bg-black/65 lg:items-start lg:justify-center lg:p-4"
+            className="overlay-close-cursor fixed inset-0 z-[80] bg-black/65 backdrop-blur-[3px]"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
+            key="search-backdrop"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) closeSearch();
             }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.3 }}
+            transition={overlayMotion.backdrop}
+          />
+        )}
+
+        {isOpen && (
+          <motion.div
+            animate="open"
+            className="pointer-events-none fixed inset-0 z-[81] flex items-stretch justify-end sm:items-center sm:justify-center sm:p-4"
+            exit="closed"
+            initial="closed"
+            key="search-panel"
+            variants={panelVariants}
           >
-            <motion.section
-              {...panelMotion}
+            <section
               aria-labelledby="product-search-heading"
               aria-modal="true"
-              className="flex h-[100dvh] w-full max-w-[30rem] flex-col overflow-hidden bg-white shadow-2xl lg:mt-1 lg:h-auto lg:max-h-[calc(100dvh-2.5rem)] lg:w-full lg:max-w-[1500px]"
+              className="pointer-events-auto flex h-[100dvh] w-full max-w-[30rem] flex-col overflow-hidden bg-white shadow-[0_30px_100px_rgba(0,0,0,0.32)] sm:h-[calc(100dvh-2rem)] sm:max-w-[calc(100vw-2rem)] sm:rounded-[1.75rem] sm:border sm:border-white/40 lg:max-h-[54rem] lg:max-w-[90rem]"
               ref={dialogRef}
               role="dialog"
-              transition={{
-                duration: shouldReduceMotion ? 0 : 0.42,
-                ease: [0.22, 1, 0.36, 1],
-              }}
             >
               <SearchHeader
                 inputRef={inputRef}
                 onClose={closeSearch}
                 query={query}
+                resultCount={matchedProducts.length}
                 setQuery={setQuery}
               />
               <SearchResults
@@ -139,7 +153,7 @@ const SearchOverlay = ({ isOpen, onClose }) => {
                 visibleProducts={visibleProducts}
                 wishlistedProducts={wishlistedProducts}
               />
-            </motion.section>
+            </section>
           </motion.div>
         )}
       </AnimatePresence>

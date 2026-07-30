@@ -14,6 +14,7 @@ import newArrivalWomensPerfumeImage from "../assets/hero/Womens.webp";
 import FloralFinance from "../assets/hero/Floral_Finance.webp";
 import Sahiba_Perfume from "../assets/hero/Sahiba_Perfume.jpg";
 import Suleman_Banner1 from "../assets/hero/Suleman_Banner.jpg";
+import Hasnat_Perfume from "../assets/hero/Hasnat_Perfume.png";
 import visitShopImage from "../assets/hero/visit-shop-boutique-v2.png";
 
 
@@ -34,7 +35,8 @@ const StaticData = {
   FloralFinance,
   Sahiba_Perfume,
   Suleman_Banner1,
-  visitShopImage
+  visitShopImage,
+  Hasnat_Perfume
 
 };
 

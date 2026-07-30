@@ -20,6 +20,7 @@ const ProductRail = ({
     isBeginning: true,
     isEnd: false,
   });
+  const visibleProducts = products || [];
 
   const updateNavigationState = (swiper) => {
     setNavigationState({
@@ -27,6 +28,8 @@ const ProductRail = ({
       isEnd: swiper.isEnd,
     });
   };
+
+  if (!visibleProducts.length) return null;
 
   return (
     <section
@@ -75,7 +78,7 @@ const ProductRail = ({
           breakpoints={{
             640: { slidesPerView: 2.25, spaceBetween: 16 },
             768: { slidesPerView: 3, spaceBetween: 18 },
-            1280: { slidesPerView: 4, spaceBetween: 24 },
+            1280: { slidesPerView: 5, spaceBetween: 24 },
           }}
           className="mt-8"
           keyboard={{ enabled: true, onlyInViewport: true }}
@@ -93,8 +96,8 @@ const ProductRail = ({
           speed={650}
           watchOverflow
         >
-          {products.map((product) => (
-            <SwiperSlide className="h-auto" key={product.id}>
+          {visibleProducts.map((product) => (
+            <SwiperSlide className="h-auto" key={product?.id}>
               <NewArrivalSliderCard
                 onAddToCart={onAddToCart}
                 onAddToWishlist={onAddToWishlist}

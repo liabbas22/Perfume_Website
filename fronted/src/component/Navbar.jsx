@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
+
+import {
+  leftDrawerVariants,
+  overlayMotion,
+} from "../animation/overlayMotion";
 import StaticData from "../assets/assets";
 import { useCart } from "../context/CartContext";
 import { staticData } from "../data/staticdata";
@@ -56,10 +62,10 @@ function BrandLogo() {
 
 function DesktopNavLink({ item }) {
   return (
-    <a
+    <Link
       className="relative whitespace-nowrap rounded-sm py-2 text-[13px] font-medium uppercase tracking-[0.055em] text-neutral-950
        after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-current after:transition-[width] after:duration-300 after:ease-in-out hover:after:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-4 focus-visible:after:w-full 2xl:text-[14px] 2xl:tracking-[0.065em]"
-      href={item.href}
+      to={item.href}
     >
       {item.label}
       {item.badge && (
@@ -67,16 +73,16 @@ function DesktopNavLink({ item }) {
           {item.badge}
         </span>
       )}
-    </a>
+    </Link>
   );
 }
 
 function MobileNavLink({ item, onClick }) {
   return (
-    <a
+    <Link
       className="group flex items-center justify-between border-b border-neutral-200 py-4 text-[15px] font-medium uppercase tracking-[0.07em] text-neutral-950 transition-opacity hover:opacity-55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950"
-      href={item.href}
       onClick={onClick}
+      to={item.href}
     >
       <span className="flex items-center gap-2.5">
         {item.label}
@@ -92,7 +98,7 @@ function MobileNavLink({ item, onClick }) {
       >
         →
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -148,7 +154,8 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-50 border-b border-neutral-200/80 bg-white/95 text-neutral-950 backdrop-blur-md">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12">
+        {/* <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12"> */}
+        <div className="mx-auto  px-4 sm:px-6 lg:px-8">
           <div className="grid h-[76px] grid-cols-[1fr_auto_1fr] items-center xl:h-[90px]">
             <div className="hidden justify-self-start xl:block">
               <BrandLogo />
@@ -229,63 +236,84 @@ export default function Navbar() {
         </div>
       </header>
 
-      <div
-        aria-hidden={!isMenuOpen}
-        className={`fixed inset-0 z-40 bg-black/30 transition-opacity duration-300 xl:hidden ${
-          isMenuOpen ? "visible opacity-100" : "invisible opacity-0"
-        }`}
-        onClick={closeMenu}
-      />
+      <AnimatePresence initial={false}>
+        {isMenuOpen && (
+          <motion.div
+            animate={{ opacity: 1 }}
+            aria-hidden="true"
+            className="overlay-close-cursor fixed inset-0 z-40 bg-black/30 xl:hidden"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            key="mobile-menu-backdrop"
+            onClick={closeMenu}
+            transition={overlayMotion.backdrop}
+          />
+        )}
 
-      <aside
-        aria-hidden={!isMenuOpen}
-        aria-label="Mobile navigation"
-        aria-modal={isMenuOpen ? "true" : undefined}
-        className={`fixed bottom-0 left-0 top-0 z-[999] w-[min(88vw,390px)] bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-out xl:hidden ${
-          isMenuOpen ? "visible translate-x-0" : "invisible -translate-x-full"
-        }`}
-        id="mobile-navigation"
-        role="dialog"
-      >
-        <div className="flex flex-col h-full px-6 pt-3 pb-8 overflow-y-auto sm:px-8">
-
-      <div className="flex items-start justify-between"><h3 className="mb-4 text-xl">Menu</h3>
-                  <IoClose
+        {isMenuOpen && (
+          <motion.aside
+            animate="open"
+            aria-label="Mobile navigation"
+            aria-modal="true"
+            className="fixed bottom-0 left-0 top-0 z-[999] w-[min(88vw,390px)] bg-white shadow-2xl xl:hidden"
+            exit="closed"
+            id="mobile-navigation"
+            initial="closed"
+            key="mobile-menu-drawer"
+            role="dialog"
+            variants={leftDrawerVariants}
+          >
+        <div>
+          <div className="flex items-center justify-between bg-black text-white px-6 sm:px-8 py-[23px] md:py-[13px]">
+            <h3 className="text-xl">Menu</h3>
+            <IoClose
               onClick={closeMenu}
-            className="w-6 h-6 border-2 border-gray-900 rounded-full "></IoClose>
-      </div>
-          <nav aria-label="Mobile primary navigation">
-            {navigationItems?.map((item) => (
-              <MobileNavLink item={item} key={item?.label} onClick={closeMenu} />
-            ))}
-          </nav>
+              className="w-6 h-6 border-2 border-gray-900 rounded-full "
+            ></IoClose>
+          </div>
+          <div className="flex flex-col h-full px-6 pt-3 pb-8 overflow-y-auto sm:px-8">
+            <nav aria-label="Mobile primary navigation">
+              {navigationItems?.map((item) => (
+                <MobileNavLink
+                  item={item}
+                  key={item?.label}
+                  onClick={closeMenu}
+                />
+              ))}
+            </nav>
 
-          <nav aria-label="Account navigation" className="absolute bottom-5 border-neutral-200">
-            <DrawerUtilityLink
-              label="Sign in"
-              onClick={closeMenu}
-              to="/sign-in"
+            <nav
+              aria-label="Account navigation"
+              className="absolute bottom-5 border-neutral-200"
             >
-              <UserIcon className="h-[20px] w-[20px]" />
-            </DrawerUtilityLink>
+              <DrawerUtilityLink
+                label="Sign in"
+                onClick={closeMenu}
+                to="/sign-in"
+              >
+                <UserIcon className="h-[20px] w-[20px]" />
+              </DrawerUtilityLink>
 
-            <DrawerUtilityLink
-              label="Create an account"
-              onClick={closeMenu}
-              to="/create-account"
-            >
-              <UserPlusIcon className="h-[20px] w-[20px]" />
-            </DrawerUtilityLink>
-            <DrawerUtilityLink
-              label="Wishlist"
-              onClick={closeMenu}
-              to="/wishlist"
-            >
-              <HeartIcon className="h-[20px] w-[20px]" />
-            </DrawerUtilityLink>
-          </nav>
+              <DrawerUtilityLink
+                label="Create an account"
+                onClick={closeMenu}
+                to="/create-account"
+              >
+                <UserPlusIcon className="h-[20px] w-[20px]" />
+              </DrawerUtilityLink>
+              <DrawerUtilityLink
+                label="Wishlist"
+                onClick={closeMenu}
+                to="/wishlist"
+              >
+                <HeartIcon className="h-[20px] w-[20px]" />
+              </DrawerUtilityLink>
+            </nav>
+          </div>
         </div>
-      </aside>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       <SearchOverlay isOpen={isSearchOpen} onClose={closeSearch} />
     </>

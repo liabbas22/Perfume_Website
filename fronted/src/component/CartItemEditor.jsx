@@ -22,7 +22,7 @@ const CartItemEditor = ({
     if (!item) return [];
     if (item.availableSizes?.length > 1) return item.availableSizes;
 
-    const sizeValue = Number.parseFloat(item.selectedSize);
+    const sizeValue = Number?.parseFloat(item.selectedSize);
     const isSmallOilSize =
       item.selectedSize?.toLowerCase().includes("ml") &&
       Number.isFinite(sizeValue) &&
@@ -92,7 +92,7 @@ const CartItemEditor = ({
 
   const removeConfiguration = (optionId) => {
     setConfigurations((currentConfigurations) =>
-      currentConfigurations.filter(
+      currentConfigurations?.filter(
         (configuration) => configuration.id !== optionId,
       ),
     );
@@ -101,7 +101,7 @@ const CartItemEditor = ({
   const handleSubmit = (event) => {
     event.preventDefault();
     onSave(
-      configurations.map(({ quantity, selectedSize }) => ({
+      configurations?.map(({ quantity, selectedSize }) => ({
         quantity,
         selectedSize,
       })),
@@ -116,7 +116,7 @@ const CartItemEditor = ({
         <motion.div
           animate={{ opacity: 1 }}
           aria-label="Edit cart product options overlay"
-          className="fixed inset-0 z-[220] flex items-center justify-center bg-black/60 p-0 backdrop-blur-[2px] sm:p-5"
+          className="overlay-close-cursor fixed inset-0 z-[220] flex items-center justify-center bg-black/60 p-0 backdrop-blur-[2px] sm:p-5"
           exit={{ opacity: 0, transition: { duration: 0.28 } }}
           initial={{ opacity: 0 }}
           onMouseDown={(event) => {
@@ -128,7 +128,7 @@ const CartItemEditor = ({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             aria-labelledby="cart-item-editor-heading"
             aria-modal="true"
-            className="relative flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-white shadow-[0_30px_100px_rgba(0,0,0,0.35)] sm:h-auto sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-2xl"
+            className="relative flex h-[100dvh] w-full max-w-5xl cursor-auto flex-col overflow-hidden bg-white shadow-[0_30px_100px_rgba(0,0,0,0.35)] sm:h-auto sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-2xl"
             exit={{
               opacity: 0,
               scale: 0.975,

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { FiEye, FiHeart } from "react-icons/fi";
 
+import useProductOrigin from "../hooks/useProductOrigin";
+
 const priceFormatter = new Intl.NumberFormat("en-PK");
 
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
@@ -16,6 +18,7 @@ const NewArrivalSliderCard = ({
 }) => {
   const [localWishlistState, setLocalWishlistState] = useState(false);
   const isWishlisted = controlledWishlistState ?? localWishlistState;
+  const productOrigin = useProductOrigin();
 
   const {
     badge,
@@ -42,6 +45,8 @@ const NewArrivalSliderCard = ({
   };
 
   const handleWishlist = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     const nextWishlistState = !isWishlisted;
 
     if (controlledWishlistState === undefined) {
@@ -53,19 +58,22 @@ const NewArrivalSliderCard = ({
   };
 
   const handleQuickView = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
     onQuickView?.(product);
     releasePointerFocus(event);
   };
 
   return (
     <article className="group relative flex h-full min-w-0 cursor-pointer flex-col bg-white">
-      <Link
-        aria-label={`View full details for ${name}`}
-        className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950"
-        onClick={onNavigate}
-        to={productPath}
-      />
-      <div className="pointer-events-none relative z-20 isolate aspect-square overflow-hidden bg-neutral-100 [transform:translateZ(0)]">
+      <div className="relative isolate aspect-square overflow-hidden bg-neutral-100 [transform:translateZ(0)]">
+        <Link
+          aria-label={`View full details for ${name}`}
+          className="absolute inset-0 z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950"
+          onClick={onNavigate}
+          state={{ productOrigin }}
+          to={productPath}
+        />
         <img
           alt={imageAlt || name}
           className={`h-full w-full transform-gpu object-cover transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform [backface-visibility:hidden] ${
@@ -105,7 +113,7 @@ const NewArrivalSliderCard = ({
         )}
 
         <div
-          className={`pointer-events-auto absolute left-1 sm:left-3 z-20 flex flex-col gap-2 opacity-100 transition-[opacity,transform] duration-300 sm:pointer-events-none sm:-translate-x-2 sm:opacity-0 sm:group-hover:pointer-events-auto sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:pointer-events-auto sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
+          className={`pointer-events-auto absolute left-1 sm:left-3 z-20 flex flex-col gap-2 opacity-100 transition-[opacity,transform] duration-300 sm:-translate-x-2 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
             badge ? "top-10" : "top-3"
           }`}
         >
@@ -150,9 +158,14 @@ const NewArrivalSliderCard = ({
 
       <div className="flex flex-col flex-1 px-1 pt-4 pb-1 text-center">
         <h3 className="text-base font-semibold leading-6 text-neutral-900 sm:text-lg">
-          <span className="relative inline-block pb-1 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-neutral-950 after:transition-transform after:duration-500 group-hover:after:scale-x-100">
+          <Link
+            className="relative z-20 inline-block pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:origin-left after:scale-x-0 after:bg-neutral-950 after:transition-transform after:duration-500 group-hover:after:scale-x-100"
+            onClick={onNavigate}
+            state={{ productOrigin }}
+            to={productPath}
+          >
             {name}
-          </span>
+          </Link>
         </h3>
 
         <div className="flex flex-wrap items-center justify-center my-2 gap-x-2">

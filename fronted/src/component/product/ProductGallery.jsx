@@ -98,7 +98,7 @@ const ProductGallery = ({ images, productName }) => {
                 animate={{ opacity: 1 }}
                 aria-label={`${productName} image viewer`}
                 aria-modal="true"
-                className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-8"
+                className="overlay-close-cursor fixed inset-0 z-[120] flex items-center justify-center bg-black/90 p-3 backdrop-blur-md sm:p-8"
                 exit={{ opacity: 0 }}
                 initial={shouldReduceMotion ? false : { opacity: 0 }}
                 onMouseDown={(event) => {
@@ -130,7 +130,7 @@ const ProductGallery = ({ images, productName }) => {
                   <motion.img
                     alt={images[activeImageIndex].alt}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="max-h-[88dvh] max-w-[92vw] object-contain"
+                    className="max-h-[88dvh] max-w-[92vw] cursor-auto object-contain"
                     exit={{ opacity: 0, scale: 0.985 }}
                     initial={
                       shouldReduceMotion ? false : { opacity: 0, scale: 0.98 }

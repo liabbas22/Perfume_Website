@@ -1,26 +1,22 @@
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaYoutube,
-} from "react-icons/fa";
+import { FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 
 export const staticData = {
   navigation: [
-    { label: "Perfumes", href: "#perfumes" },
-    { label: "Shop", href: "#shop", badge: "New" },
-    { label: "Best Sellers", href: "#best-sellers" },
-    { label: "New Arrivals", href: "#new-arrivals" },
-    { label: "Bakhoor", href: "#bakhoor" },
-    { label: "Oud Attar", href: "#oud-attar" },
+    { label: "Perfumes", href: "/perfumes" },
+    { label: "Shop", href: "/products", badge: "New" },
+    { label: "Best Sellers", href: "/best-sellers" },
+    { label: "New Arrivals", href: "/new-arrivals" },
+    { label: "Oud Attar", href: "/oud-attar" },
+    { label: "Bakhoor", href: "/bakhoor" },
   ],
 };
 export const shopLinks = [
-  { label: "New arrivals", href: "#new-arrivals" },
-  { label: "Pure attars", href: "#pure-attars" },
-  { label: "Premium perfumes", href: "#new-arrivals" },
-  { label: "Bakhoor", href: "#bakhoor" },
-  { label: "Best sellers", href: "#best-sellers" },
+  { label: "New arrivals", href: "/new-arrivals" },
+  { label: "Pure attars", href: "/oud-attar" },
+  { label: "Premium perfumes", href: "/perfumes" },
+  { label: "Bakhoor", href: "/bakhoor" },
+  { label: "Best sellers", href: "/best-sellers" },
 ];
 
 export const customerLinks = [
@@ -44,4 +40,3 @@ export const STORE_ADDRESS =
 export const STORE_MAP_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   STORE_ADDRESS,
 )}`;
-

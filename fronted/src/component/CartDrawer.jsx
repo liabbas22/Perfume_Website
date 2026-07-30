@@ -19,8 +19,13 @@ import { A11y, Keyboard } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import "swiper/css";
 
+import {
+  overlayMotion,
+  rightDrawerVariants,
+} from "../animation/overlayMotion";
 import { useCart } from "../context/CartContext";
 import { productCatalog } from "../data/productDetailsData";
+import useProductOrigin from "../hooks/useProductOrigin";
 import CartItemEditor from "./CartItemEditor";
 
 const FREE_SHIPPING_THRESHOLD = 3999;
@@ -29,6 +34,7 @@ const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
 
 const CartDrawer = () => {
   const recommendationSwiperRef = useRef(null);
+  const productOrigin = useProductOrigin();
   const [activeUtilityPanel, setActiveUtilityPanel] = useState(null);
   const [couponCode, setCouponCode] = useState("");
   const [instructionDraft, setInstructionDraft] = useState("");
@@ -53,10 +59,7 @@ const CartDrawer = () => {
     updateQuantity,
   } = useCart();
 
-  const shippingRemaining = Math.max(
-    0,
-    FREE_SHIPPING_THRESHOLD - subtotal,
-  );
+  const shippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const shippingProgress = Math.min(
     100,
     (subtotal / FREE_SHIPPING_THRESHOLD) * 100,
@@ -66,9 +69,7 @@ const CartDrawer = () => {
       productCatalog
         .filter(
           (product) =>
-            !items.some(
-              (item) => item.slug === (product.slug || product.id),
-            ),
+            !items.some((item) => item.slug === (product.slug || product.id)),
         )
         .slice(0, 8),
     [items],
@@ -90,7 +91,7 @@ const CartDrawer = () => {
 
   const saveInstructions = (event) => {
     event.preventDefault();
-    const normalizedInstruction = instructionDraft.trim();
+    const normalizedInstruction = instructionDraft?.trim();
 
     setSavedInstruction(normalizedInstruction);
     setInstructionDraft(normalizedInstruction);
@@ -158,23 +159,32 @@ const CartDrawer = () => {
 
   return (
     <>
-      <div
-        aria-hidden={!isCartOpen}
-        className={`fixed inset-0 z-[140] bg-black/30 transition-opacity duration-300 ${
-          isCartOpen ? "visible opacity-100" : "invisible opacity-0"
-        }`}
-        onClick={closeCart}
-      />
+      <AnimatePresence initial={false}>
+        {isCartOpen && (
+          <motion.div
+            animate={{ opacity: 1 }}
+            aria-hidden="true"
+            className="overlay-close-cursor fixed inset-0 z-[140] bg-black/30"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            key="cart-backdrop"
+            onClick={closeCart}
+            transition={overlayMotion.backdrop}
+          />
+        )}
 
-      <aside
-        aria-hidden={!isCartOpen}
-        aria-label="Shopping cart"
-        aria-modal={isCartOpen ? "true" : undefined}
-        className={`fixed bottom-0 right-0 top-0 z-[150] flex w-full max-w-[32rem] flex-col bg-white shadow-2xl transition-[transform,visibility] duration-300 ease-out ${
-          isCartOpen ? "visible translate-x-0" : "invisible translate-x-full"
-        }`}
-        role="dialog"
-      >
+        {isCartOpen && (
+          <motion.aside
+            animate="open"
+            aria-label="Shopping cart"
+            aria-modal="true"
+            className="fixed bottom-0 right-0 top-0 z-[150] flex w-full max-w-[32rem] cursor-auto flex-col bg-white shadow-2xl"
+            exit="closed"
+            initial="closed"
+            key="cart-drawer"
+            role="dialog"
+            variants={rightDrawerVariants}
+          >
         <header className="flex items-start justify-between px-5 py-5 border-b border-neutral-200 sm:px-7 sm:py-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-[-0.03em] text-neutral-950 sm:text-3xl">
@@ -186,7 +196,9 @@ const CartDrawer = () => {
           </div>
           <button
             aria-label="Close shopping cart"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-950 transition-[background-color,transform] duration-300 hover:rotate-90 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-950 transition-[background-color,transform]
+             duration-300 hover:rotate-90 bg-gray-50 hover:bg-gray-950 hover:text-gray-50 focus-visible:outline-none focus-visible:ring-2
+              focus-visible:ring-neutral-950"
             onClick={closeCart}
             type="button"
           >
@@ -230,12 +242,13 @@ const CartDrawer = () => {
                     <Link
                       className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[#f4f3f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                       onClick={closeCart}
-                      to={item.productPath}
+                      state={{ productOrigin }}
+                      to={item?.productPath}
                     >
                       <img
                         alt={item.imageAlt}
                         className="object-cover w-full h-full"
-                        src={item.image}
+                        src={item?.image}
                       />
                     </Link>
 
@@ -245,13 +258,14 @@ const CartDrawer = () => {
                           <Link
                             className="font-semibold transition-colors line-clamp-2 text-neutral-950 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                             onClick={closeCart}
-                            to={item.productPath}
+                            state={{ productOrigin }}
+                            to={item?.productPath}
                           >
                             {item.name}
                           </Link>
                           <div className="mt-1 flex items-center gap-1.5">
                             <p className="text-sm text-neutral-500">
-                              {item.selectedSize}
+                              {item?.selectedSize}
                             </p>
                             <button
                               aria-label={`Edit options for ${item.name}`}
@@ -267,9 +281,9 @@ const CartDrawer = () => {
                           </div>
                         </div>
                         <button
-                          aria-label={`Remove ${item.name} from cart`}
+                          aria-label={`Remove ${item?.name} from cart`}
                           className="flex items-center justify-center transition-colors rounded-full h-9 w-9 shrink-0 text-neutral-500 hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
-                          onClick={() => removeItem(item.itemKey)}
+                          onClick={() => removeItem(item?.itemKey)}
                           type="button"
                         >
                           <FiTrash2 aria-hidden="true" className="w-4 h-4" />
@@ -336,10 +350,7 @@ const CartDrawer = () => {
                         }
                         type="button"
                       >
-                        <FiChevronLeft
-                          aria-hidden="true"
-                          className="w-5 h-5"
-                        />
+                        <FiChevronLeft aria-hidden="true" className="w-5 h-5" />
                       </button>
                       <button
                         aria-label="Show next recommended products"
@@ -380,11 +391,15 @@ const CartDrawer = () => {
                     watchOverflow
                   >
                     {recommendations.map((product) => (
-                      <SwiperSlide className="h-auto" key={product.slug || product.id}>
+                      <SwiperSlide
+                        className="h-auto"
+                        key={product.slug || product.id}
+                      >
                         <article className="flex flex-col h-full p-2 bg-white border rounded-xl border-neutral-200">
                           <Link
                             className="block aspect-square overflow-hidden rounded-lg bg-[#f4f3f0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                             onClick={closeCart}
+                            state={{ productOrigin }}
                             to={
                               product.productPath ||
                               `/products/${product.slug || product.id}`
@@ -410,10 +425,7 @@ const CartDrawer = () => {
                               onClick={() => addItem(product)}
                               type="button"
                             >
-                              <FiPlus
-                                aria-hidden="true"
-                                className="w-4 h-4"
-                              />
+                              <FiPlus aria-hidden="true" className="w-4 h-4" />
                             </button>
                           </div>
                         </article>
@@ -485,10 +497,7 @@ const CartDrawer = () => {
                           className="flex items-center gap-2 text-lg font-semibold text-neutral-950"
                           htmlFor="cart-order-instructions"
                         >
-                          <FiClipboard
-                            aria-hidden="true"
-                            className="w-5 h-5"
-                          />
+                          <FiClipboard aria-hidden="true" className="w-5 h-5" />
                           Order special instructions
                         </label>
                         <textarea
@@ -632,7 +641,9 @@ const CartDrawer = () => {
             </button>
           </div>
         )}
-      </aside>
+          </motion.aside>
+        )}
+      </AnimatePresence>
 
       <CartItemEditor
         isOpen={isItemEditorOpen}

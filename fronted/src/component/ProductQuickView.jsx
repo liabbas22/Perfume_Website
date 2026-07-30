@@ -10,6 +10,8 @@ import {
   FiX,
 } from "react-icons/fi";
 
+import { useRecentlyViewed } from "../context/RecentlyViewedContext";
+
 const priceFormatter = new Intl.NumberFormat("en-PK");
 
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
@@ -43,6 +45,7 @@ const ProductQuickView = ({
   const closeCursorRef = useRef(null);
   const dialogRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
+  const { trackProduct } = useRecentlyViewed();
 
   const galleryImages = useMemo(() => {
     if (!product) return [];
@@ -71,6 +74,10 @@ const ProductQuickView = ({
     setIsWishlisted(false);
     setQuantity(1);
   }, [product?.id]);
+
+  useEffect(() => {
+    if (isOpen && product) trackProduct(product);
+  }, [isOpen, product, trackProduct]);
 
   useEffect(() => {
     if (!product) return undefined;

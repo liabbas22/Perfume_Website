@@ -3,6 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FiEye, FiHeart } from "react-icons/fi";
 
+import useProductOrigin from "../hooks/useProductOrigin";
+
 const priceFormatter = new Intl.NumberFormat("en-PK");
 
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
@@ -16,6 +18,7 @@ const NewArrivalCard = ({
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
   const [selectedSize, setSelectedSize] = useState("");
+  const productOrigin = useProductOrigin();
 
   const {
     badge,
@@ -83,6 +86,7 @@ const NewArrivalCard = ({
       <Link
         aria-label={`View full details for ${name}`}
         className="absolute inset-0 z-10 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-950 sm:rounded-2xl"
+        state={{ productOrigin }}
         to={productPath}
       />
       <div className="pointer-events-none relative z-20 isolate aspect-square overflow-hidden rounded-lg bg-neutral-100 [transform:translateZ(0)] sm:rounded-xl">
