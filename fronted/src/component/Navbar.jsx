@@ -8,6 +8,7 @@ import {
 } from "../animation/overlayMotion";
 import StaticData from "../assets/assets";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 import { staticData } from "../data/staticdata";
 import {
   BagIcon,
@@ -30,16 +31,43 @@ function CountBadge({ count = 0 }) {
   );
 }
 
-function IconButton({ label, children, className = "", count, onClick }) {
+function IconButton({
+  label,
+  children,
+  className = "",
+  count,
+  onClick,
+  to,
+}) {
+  const content = (
+    <>
+      {children}
+      {count > 0 && <CountBadge count={count} />}
+    </>
+  );
+  const sharedClassName = `relative inline-flex h-11 w-11 items-center justify-center rounded-full text-neutral-950 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 ${className}`;
+
+  if (to) {
+    return (
+      <Link
+        aria-label={label}
+        className={sharedClassName}
+        onClick={onClick}
+        to={to}
+      >
+        {content}
+      </Link>
+    );
+  }
+
   return (
     <button
       aria-label={label}
-      className={`relative inline-flex h-11 w-11 items-center justify-center rounded-full text-neutral-950 transition-colors duration-200 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 ${className}`}
+      className={sharedClassName}
       onClick={onClick}
       type="button"
     >
-      {children}
-      {count > 0 && <CountBadge count={count} />}
+      {content}
     </button>
   );
 }
@@ -121,6 +149,7 @@ export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { itemCount, openCart } = useCart();
+  const { itemCount: wishlistCount } = useWishlist();
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -174,7 +203,13 @@ export default function Navbar() {
               >
                 <MenuIcon open={isMenuOpen} />
               </button>
-              <IconButton label="View wishlist">
+              <IconButton
+                count={wishlistCount}
+                label={`View wishlist with ${wishlistCount} ${
+                  wishlistCount === 1 ? "item" : "items"
+                }`}
+                to="/wishlist"
+              >
                 <HeartIcon />
               </IconButton>
             </div>
@@ -219,7 +254,13 @@ export default function Navbar() {
               <IconButton label="Search" onClick={openSearch}>
                 <SearchIcon />
               </IconButton>
-              <IconButton label="View wishlist">
+              <IconButton
+                count={wishlistCount}
+                label={`View wishlist with ${wishlistCount} ${
+                  wishlistCount === 1 ? "item" : "items"
+                }`}
+                to="/wishlist"
+              >
                 <HeartIcon />
               </IconButton>
               <IconButton

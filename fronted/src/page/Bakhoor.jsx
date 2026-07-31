@@ -80,6 +80,9 @@ const Bakhoor = () => {
 
       <ProductQuickView
         isOpen={interactions.isQuickViewOpen}
+        isWishlisted={interactions.wishlistedProducts.has(
+          interactions.quickViewProduct?.slug,
+        )}
         onAddToCart={interactions.addToCart}
         onAddToWishlist={interactions.toggleWishlist}
         onAfterClose={interactions.clearQuickView}

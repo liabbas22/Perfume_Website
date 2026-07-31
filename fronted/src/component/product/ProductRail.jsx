@@ -14,6 +14,7 @@ const ProductRail = ({
   onQuickView,
   products,
   title,
+  wishlistedProducts,
 }) => {
   const swiperRef = useRef(null);
   const [navigationState, setNavigationState] = useState({
@@ -99,6 +100,7 @@ const ProductRail = ({
           {visibleProducts.map((product) => (
             <SwiperSlide className="h-auto" key={product?.id}>
               <NewArrivalSliderCard
+                isWishlisted={wishlistedProducts?.has(product.slug)}
                 onAddToCart={onAddToCart}
                 onAddToWishlist={onAddToWishlist}
                 onQuickView={onQuickView}

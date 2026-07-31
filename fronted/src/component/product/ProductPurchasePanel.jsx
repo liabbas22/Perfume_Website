@@ -13,8 +13,12 @@ import {
 const priceFormatter = new Intl.NumberFormat("en-PK");
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
 
-const ProductPurchasePanel = ({ onAddToCart, product }) => {
-  const [isWishlisted, setIsWishlisted] = useState(false);
+const ProductPurchasePanel = ({
+  isWishlisted,
+  onAddToCart,
+  onToggleWishlist,
+  product,
+}) => {
   const [quantity, setQuantity] = useState(1);
   const subtotal = product.price * quantity;
 
@@ -150,7 +154,7 @@ const ProductPurchasePanel = ({ onAddToCart, product }) => {
               ? "border-neutral-950 bg-neutral-950 text-white"
               : "border-neutral-300 bg-white text-neutral-950 hover:border-neutral-950"
           }`}
-          onClick={() => setIsWishlisted((current) => !current)}
+          onClick={() => onToggleWishlist?.(product, !isWishlisted)}
           type="button"
         >
           <FiHeart

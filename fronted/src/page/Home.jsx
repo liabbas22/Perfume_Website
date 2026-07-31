@@ -10,9 +10,11 @@ import ProductQuickView from "../component/ProductQuickView";
 import PureAttarCollection from "../component/PureAttarCollection";
 import VisitShop from "../component/VisitShop";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 const Home = () => {
   const { addItem } = useCart();
+  const { toggleWishlist, wishlistedProducts } = useWishlist();
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
 
@@ -36,20 +38,28 @@ const Home = () => {
       <Collections />
       <NewArrivalCollection
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onQuickView={openQuickView}
       />
       <PureAttarCollection
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onQuickView={openQuickView}
       />
       <NewPerfume />
-      <NewArrivals onAddToCart={addItem} onQuickView={openQuickView} />
+      <NewArrivals
+        onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
+        onQuickView={openQuickView}
+      />
       <CustomersReviews/>
       <VisitShop/>
       <ProductQuickView
         isOpen={isQuickViewOpen}
+        isWishlisted={wishlistedProducts.has(quickViewProduct?.slug)}
         onAfterClose={clearQuickViewProduct}
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onClose={closeQuickView}
         product={quickViewProduct}
       />

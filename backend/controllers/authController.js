@@ -218,7 +218,9 @@ export const addAddress = asyncHandler(async (req, res) => {
     keepSingleDefaultAddress(req.user);
   }
   await req.user.save();
-  res.status(201).json({ addresses: req.user.savedAddresses.map(addressPayload) });
+  res
+    .status(201)
+    .json({ addresses: req.user.savedAddresses.map(addressPayload) });
 });
 
 export const updateAddress = asyncHandler(async (req, res) => {
@@ -300,7 +302,9 @@ export const updateRider = asyncHandler(async (req, res) => {
 
 export const getAdminUsers = asyncHandler(async (_req, res) => {
   const admins = await User.find({ role: "admin" })
-    .select("name email phone role adminRole permissions isActive lastLoginAt passwordChangedAt createdAt updatedAt")
+    .select(
+      "name email phone role adminRole permissions isActive lastLoginAt passwordChangedAt createdAt updatedAt",
+    )
     .sort({ adminRole: 1, name: 1 });
   res.json({ admins: admins.map(adminUserPayload) });
 });
@@ -316,7 +320,8 @@ export const createAdminUser = asyncHandler(async (req, res) => {
       .json({ message: "Name, email and password are required" });
   if (!strongPassword(password))
     return res.status(400).json({
-      message: "Password must be at least 8 characters and include letters and numbers",
+      message:
+        "Password must be at least 8 characters and include letters and numbers",
     });
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -351,9 +356,13 @@ export const updateAdminUser = asyncHandler(async (req, res) => {
   if (!admin) return res.status(404).json({ message: "Admin user not found" });
 
   const isSelf = admin._id.toString() === req.user._id.toString();
-  if (isSelf && (req.body.adminRole !== undefined || req.body.isActive === false))
+  if (
+    isSelf &&
+    (req.body.adminRole !== undefined || req.body.isActive === false)
+  )
     return res.status(400).json({
-      message: "Use password/session actions for your own account. Another owner must change your role or status.",
+      message:
+        "Use password/session actions for your own account. Another owner must change your role or status.",
     });
 
   const currentRole = getAdminRole(admin);
@@ -362,9 +371,14 @@ export const updateAdminUser = asyncHandler(async (req, res) => {
       ? normalizeAdminRole(req.body.adminRole, currentRole)
       : currentRole;
   const nextActive =
-    typeof req.body.isActive === "boolean" ? req.body.isActive : admin.isActive !== false;
+    typeof req.body.isActive === "boolean"
+      ? req.body.isActive
+      : admin.isActive !== false;
 
-  if (currentRole === "owner" && (nextRole !== "owner" || nextActive === false)) {
+  if (
+    currentRole === "owner" &&
+    (nextRole !== "owner" || nextActive === false)
+  ) {
     const ownerCount = await User.countDocuments(ownerCountQuery);
     if (ownerCount <= 1)
       return res.status(400).json({
@@ -379,13 +393,15 @@ export const updateAdminUser = asyncHandler(async (req, res) => {
   }
   if (req.body.phone !== undefined) admin.phone = cleanString(req.body.phone);
   if (req.body.adminRole !== undefined) admin.adminRole = nextRole;
-  if (typeof req.body.isActive === "boolean") admin.isActive = req.body.isActive;
+  if (typeof req.body.isActive === "boolean")
+    admin.isActive = req.body.isActive;
   if (req.body.permissions !== undefined)
     admin.permissions = sanitizeAdminPermissions(req.body.permissions);
   if (req.body.password) {
     if (!strongPassword(req.body.password))
       return res.status(400).json({
-        message: "Password must be at least 8 characters and include letters and numbers",
+        message:
+          "Password must be at least 8 characters and include letters and numbers",
       });
     admin.password = req.body.password;
     admin.passwordChangedAt = new Date();
@@ -416,12 +432,15 @@ export const changeAdminPassword = asyncHandler(async (req, res) => {
       .json({ message: "Current password and new password are required" });
   if (!strongPassword(newPassword))
     return res.status(400).json({
-      message: "New password must be at least 8 characters and include letters and numbers",
+      message:
+        "New password must be at least 8 characters and include letters and numbers",
     });
 
   const admin = await User.findById(req.user._id);
   if (!admin || admin.role !== "admin")
-    return res.status(403).json({ message: "Administrator access is required" });
+    return res
+      .status(403)
+      .json({ message: "Administrator access is required" });
   if (!(await admin.comparePassword(currentPassword)))
     return res.status(400).json({ message: "Current password is incorrect" });
 
@@ -444,7 +463,9 @@ export const changeAdminPassword = asyncHandler(async (req, res) => {
 export const logoutAdminSessions = asyncHandler(async (req, res) => {
   const admin = await User.findById(req.user._id);
   if (!admin || admin.role !== "admin")
-    return res.status(403).json({ message: "Administrator access is required" });
+    return res
+      .status(403)
+      .json({ message: "Administrator access is required" });
 
   admin.tokenVersion = Number(admin.tokenVersion || 0) + 1;
   await admin.save();

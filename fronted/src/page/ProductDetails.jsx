@@ -15,10 +15,12 @@ import {
 } from "../data/productDetailsData";
 import { useCart } from "../context/CartContext";
 import { useRecentlyViewed } from "../context/RecentlyViewedContext";
+import { useWishlist } from "../context/WishlistContext";
 import useProductOrigin from "../hooks/useProductOrigin";
 
 const ProductDetails = () => {
   const { addItem } = useCart();
+  const { toggleWishlist, wishlistedProducts } = useWishlist();
   const {
     recentlyViewedProducts: recentlyViewedHistory,
     trackProduct,
@@ -136,7 +138,9 @@ const ProductDetails = () => {
 
             <div className="min-w-0">
               <ProductPurchasePanel
+                isWishlisted={wishlistedProducts.has(product.slug)}
                 onAddToCart={addItem}
+                onToggleWishlist={toggleWishlist}
                 product={product}
               />
               <ProductInformation product={product} />
@@ -151,23 +155,29 @@ const ProductDetails = () => {
         eyebrow="Complete your collection"
         id="related-products"
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onQuickView={openQuickView}
         products={relatedProducts}
         title="Related products"
+        wishlistedProducts={wishlistedProducts}
       />
 
       <ProductRail
         eyebrow="Continue exploring"
         id="recently-viewed-products"
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onQuickView={openQuickView}
         products={recentlyViewedProducts}
         title="Recently viewed products"
+        wishlistedProducts={wishlistedProducts}
       />
 
       <ProductQuickView
         isOpen={isQuickViewOpen}
+        isWishlisted={wishlistedProducts.has(quickViewProduct?.slug)}
         onAddToCart={addItem}
+        onAddToWishlist={toggleWishlist}
         onAfterClose={clearQuickViewProduct}
         onClose={closeQuickView}
         product={quickViewProduct}

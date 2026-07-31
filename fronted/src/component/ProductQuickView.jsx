@@ -32,6 +32,7 @@ const getFocusableElements = (container) =>
 
 const ProductQuickView = ({
   isOpen,
+  isWishlisted: controlledWishlistState,
   onAddToCart,
   onAddToWishlist,
   onAfterClose,
@@ -39,13 +40,14 @@ const ProductQuickView = ({
   product,
 }) => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [localWishlistState, setLocalWishlistState] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const closeButtonRef = useRef(null);
   const closeCursorRef = useRef(null);
   const dialogRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const { trackProduct } = useRecentlyViewed();
+  const isWishlisted = controlledWishlistState ?? localWishlistState;
 
   const galleryImages = useMemo(() => {
     if (!product) return [];
@@ -71,7 +73,7 @@ const ProductQuickView = ({
 
   useEffect(() => {
     setActiveImageIndex(0);
-    setIsWishlisted(false);
+    setLocalWishlistState(false);
     setQuantity(1);
   }, [product?.id]);
 
@@ -172,7 +174,11 @@ const ProductQuickView = ({
 
   const handleWishlist = () => {
     const nextWishlistState = !isWishlisted;
-    setIsWishlisted(nextWishlistState);
+
+    if (controlledWishlistState === undefined) {
+      setLocalWishlistState(nextWishlistState);
+    }
+
     onAddToWishlist?.(product, nextWishlistState);
   };
 

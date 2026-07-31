@@ -7,6 +7,7 @@ import {
   rightDrawerVariants,
 } from "../../animation/overlayMotion";
 import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
 import { productCatalog } from "../../data/productDetailsData";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useModalAccessibility from "../../hooks/useModalAccessibility";
@@ -17,12 +18,12 @@ import SearchResults from "./SearchResults";
 
 const SearchOverlay = ({ isOpen, onClose }) => {
   const { addItem } = useCart();
+  const { toggleWishlist, wishlistedProducts } = useWishlist();
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const isExpandedLayout = useMediaQuery("(min-width: 640px)");
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
-  const [wishlistedProducts, setWishlistedProducts] = useState(() => new Set());
   const {
     isShowingAll,
     matchedProducts,
@@ -58,20 +59,6 @@ const SearchOverlay = ({ isOpen, onClose }) => {
     setIsQuickViewOpen(false);
     onClose();
     addItem(product, quantity);
-  };
-
-  const toggleWishlist = (product) => {
-    setWishlistedProducts((currentProducts) => {
-      const nextProducts = new Set(currentProducts);
-
-      if (nextProducts.has(product.slug)) {
-        nextProducts.delete(product.slug);
-      } else {
-        nextProducts.add(product.slug);
-      }
-
-      return nextProducts;
-    });
   };
 
   const handleTrendingSearch = (term) => {
@@ -160,6 +147,7 @@ const SearchOverlay = ({ isOpen, onClose }) => {
 
       <ProductQuickView
         isOpen={isQuickViewOpen}
+        isWishlisted={wishlistedProducts.has(quickViewProduct?.slug)}
         onAddToCart={handleAddToCart}
         onAddToWishlist={toggleWishlist}
         onAfterClose={() => setQuickViewProduct(null)}

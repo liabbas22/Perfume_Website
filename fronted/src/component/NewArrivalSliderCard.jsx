@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FiEye, FiHeart } from "react-icons/fi";
+import { FiEye, FiHeart, FiX } from "react-icons/fi";
 
 import useProductOrigin from "../hooks/useProductOrigin";
 
@@ -15,6 +15,7 @@ const NewArrivalSliderCard = ({
   onAddToWishlist,
   onNavigate,
   onQuickView,
+  wishlistMode = false,
 }) => {
   const [localWishlistState, setLocalWishlistState] = useState(false);
   const isWishlisted = controlledWishlistState ?? localWishlistState;
@@ -47,7 +48,7 @@ const NewArrivalSliderCard = ({
   const handleWishlist = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const nextWishlistState = !isWishlisted;
+    const nextWishlistState = wishlistMode ? false : !isWishlisted;
 
     if (controlledWishlistState === undefined) {
       setLocalWishlistState(nextWishlistState);
@@ -113,32 +114,49 @@ const NewArrivalSliderCard = ({
         )}
 
         <div
-          className={`pointer-events-auto absolute left-1 sm:left-3 z-20 flex flex-col gap-2 opacity-100 transition-[opacity,transform] duration-300 sm:-translate-x-2 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:translate-x-0 sm:focus-within:opacity-100 ${
+          className={`pointer-events-auto absolute left-1 sm:left-3 z-20 flex flex-col gap-2 transition-[opacity,transform] duration-300 ${
+            wishlistMode
+              ? "translate-x-0 opacity-100"
+              : "opacity-100 sm:-translate-x-2 sm:opacity-0 sm:group-hover:translate-x-0 sm:group-hover:opacity-100 sm:focus-within:translate-x-0 sm:focus-within:opacity-100"
+          } ${
             badge ? "top-10" : "top-3"
           }`}
         >
           <button
             aria-label={
-              isWishlisted
+              wishlistMode
+                ? `Remove ${name} from wishlist`
+                : isWishlisted
                 ? `Remove ${name} from wishlist`
                 : `Add ${name} to wishlist`
             }
             aria-pressed={isWishlisted}
             className={`group/action relative flex w-7 h-7 sm:h-10 sm:w-10 items-center justify-center rounded-full border shadow-md transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 ${
-              isWishlisted
+              wishlistMode || isWishlisted
                 ? "border-neutral-950 bg-neutral-950 text-white"
                 : "border-neutral-200 bg-white text-neutral-950 hover:border-neutral-950 hover:bg-neutral-950 hover:text-white"
             }`}
             onClick={handleWishlist}
             type="button"
           >
-            <FiHeart
-              aria-hidden="true"
-              className="h-3 w-3 sm:h-[18px] sm:w-[18px]"
-              fill={isWishlisted ? "currentColor" : "none"}
-            />
+            {wishlistMode ? (
+              <FiX
+                aria-hidden="true"
+                className="h-3.5 w-3.5 sm:h-5 sm:w-5"
+              />
+            ) : (
+              <FiHeart
+                aria-hidden="true"
+                className="h-3 w-3 sm:h-[18px] sm:w-[18px]"
+                fill={isWishlisted ? "currentColor" : "none"}
+              />
+            )}
             <span className="pointer-events-none invisible absolute left-full ml-2 translate-x-1 whitespace-nowrap rounded-md bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-white opacity-0 shadow-lg transition-[opacity,transform,visibility] duration-200 group-hover/action:visible group-hover/action:translate-x-0 group-hover/action:opacity-100 group-focus-visible/action:visible group-focus-visible/action:translate-x-0 group-focus-visible/action:opacity-100">
-              {isWishlisted ? "Added to wishlist" : "Add to wishlist"}
+              {wishlistMode
+                ? "Remove from wishlist"
+                : isWishlisted
+                  ? "Added to wishlist"
+                  : "Add to wishlist"}
             </span>
           </button>
 
