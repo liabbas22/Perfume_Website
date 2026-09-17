@@ -16,7 +16,7 @@ const useProgressiveList = ({
   const timerRef = useRef(null);
 
   useEffect(() => {
-    clearTimeout(timerRef.current);
+    clearTimeout(timerRef?.current);
     isLoadingRef.current = false;
     setIsLoading(false);
     setVisibleCount(batchSize);

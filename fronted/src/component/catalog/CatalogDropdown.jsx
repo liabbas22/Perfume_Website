@@ -88,7 +88,8 @@ const CatalogDropdown = ({
         {isOpen && (
           <motion.div
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            className={`absolute right-0 top-[calc(100%+0.65rem)] z-50 overflow-hidden border border-neutral-200 bg-white p-2 shadow-[0_22px_60px_rgba(0,0,0,0.16)] ${panelClassName}`}
+            className={`absolute right-0 top-[calc(100%+0.65rem)] z-50 overflow-hidden border border-neutral-200 bg-white p-2 
+              shadow-[0_22px_60px_rgba(0,0,0,0.16)] ${panelClassName}`}
             exit={{ opacity: 0, scale: 0.98, y: -8 }}
             initial={{ opacity: 0, scale: 0.98, y: -8 }}
             key={`${label}-panel`}
@@ -98,7 +99,7 @@ const CatalogDropdown = ({
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            {options.map((option) => {
+            {options?.map((option) => {
               const isSelected = option.value === value;
 
               return (
@@ -109,12 +110,12 @@ const CatalogDropdown = ({
                       ? "bg-neutral-950 font-semibold text-white"
                       : "text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950"
                   }`}
-                  key={option.value}
+                  key={option?.value}
                   onClick={() => selectOption(option.value)}
                   role="option"
                   type="button"
                 >
-                  <span>{option.label}</span>
+                  <span>{option?.label}</span>
                   {isSelected && (
                     <FiCheck aria-hidden="true" className="h-4 w-4 shrink-0" />
                   )}

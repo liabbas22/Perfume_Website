@@ -47,7 +47,7 @@ const useProductOrigin = () => {
       return inheritedOrigin;
     }
 
-    if (location.pathname === "/") {
+    if (location?.pathname === "/") {
       return { label: "Home", pathname: "/" };
     }
 

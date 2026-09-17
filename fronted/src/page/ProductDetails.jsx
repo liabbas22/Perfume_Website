@@ -21,18 +21,13 @@ import useProductOrigin from "../hooks/useProductOrigin";
 const ProductDetails = () => {
   const { addItem } = useCart();
   const { toggleWishlist, wishlistedProducts } = useWishlist();
-  const {
-    recentlyViewedProducts: recentlyViewedHistory,
-    trackProduct,
-  } = useRecentlyViewed();
+  const { recentlyViewedProducts: recentlyViewedHistory, trackProduct } =
+    useRecentlyViewed();
   const productOrigin = useProductOrigin();
   const { slug } = useParams();
   const product = useMemo(() => getProductBySlug(slug), [slug]);
   const reviews = useMemo(() => getReviewsForProduct(product), [product]);
-  const relatedProducts = useMemo(
-    () => getRelatedProducts(product),
-    [product],
-  );
+  const relatedProducts = useMemo(() => getRelatedProducts(product), [product]);
   const recentlyViewedProducts = recentlyViewedHistory.slice(0, 8);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);

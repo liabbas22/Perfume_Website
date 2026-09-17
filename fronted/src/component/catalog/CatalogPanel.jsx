@@ -107,7 +107,7 @@ const CatalogPanel = ({
                 {title}
               </h2>
               <button
-                aria-label={`Close ${title.toLowerCase()}`}
+                aria-label={`Close ${title?.toLowerCase()}`}
                 className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-950 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                 onClick={onClose}
                 ref={closeButtonRef}

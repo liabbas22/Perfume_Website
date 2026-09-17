@@ -57,7 +57,9 @@ const FilterSection = ({ children, title }) => {
 const AvailabilityOption = ({ checked, count, disabled, label, onChange }) => (
   <label
     className={`flex min-h-9 items-center gap-3 text-sm ${
-      disabled ? "cursor-not-allowed text-neutral-400" : "cursor-pointer text-neutral-700"
+      disabled
+        ? "cursor-not-allowed text-neutral-400"
+        : "cursor-pointer text-neutral-700"
     }`}
   >
     <input
@@ -73,12 +75,7 @@ const AvailabilityOption = ({ checked, count, disabled, label, onChange }) => (
   </label>
 );
 
-const PriceRange = ({
-  maximumPrice,
-  onApply,
-  onPriceChange,
-  priceDraft,
-}) => {
+const PriceRange = ({ maximumPrice, onApply, onPriceChange, priceDraft }) => {
   const [minimum, maximum] = priceDraft;
   const minimumPercent = (minimum / maximumPrice) * 100;
   const maximumPercent = (maximum / maximumPrice) * 100;
@@ -169,7 +166,7 @@ const BestSellerPreview = ({
 }) => {
   const swiperRef = useRef(null);
 
-  if (!products.length) return null;
+  if (!products?.length) return null;
 
   return (
     <div className="relative">
@@ -202,7 +199,8 @@ const BestSellerPreview = ({
       <button
         aria-label="Show previous best selling product"
         className="absolute left-1 top-[34%] z-30 flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 
-        bg-white text-neutral-950 shadow-md transition-colors hover:bg-neutral-950 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 disabled:cursor-not-allowed disabled:opacity-40"
+        bg-white text-neutral-950 shadow-md transition-colors hover:bg-neutral-950 hover:text-white focus-visible:outline-none 
+        focus-visible:ring-2 focus-visible:ring-neutral-950 disabled:cursor-not-allowed disabled:opacity-40"
         disabled={products.length < 2}
         onClick={() => swiperRef.current?.slidePrev()}
         type="button"
