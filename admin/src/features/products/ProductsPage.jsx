@@ -84,7 +84,7 @@ export default function ProductsPage({
       <section className="relative overflow-hidden rounded-lg border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-5">
           <h2 className="text-base font-extrabold text-slate-900">
-            Menu catalogue
+            Fragrance catalog
           </h2>
           <p className="mt-1 text-xs text-slate-500">
             {products.length} products match the current filters
@@ -101,15 +101,13 @@ export default function ProductsPage({
                 <th className="px-4">Category</th>
                 <th className="px-4">Price</th>
                 <th className="px-4">Stock</th>
-                <th className="px-4">Menu flags</th>
+                <th className="px-4">Collections</th>
                 <th className="px-4">Availability</th>
                 <th className="px-4" />
               </tr>
             </thead>
             <tbody>
               {products.map((product) => {
-                const scheduled =
-                  product.availabilitySchedule?.isEnabled === true;
                 return (
                   <tr
                     key={product._id}
@@ -127,12 +125,9 @@ export default function ProductsPage({
                             {product.name}
                           </strong>
                           <small className="mt-1 block max-w-64 truncate text-[11px] text-slate-500">
-                            {product.options?.length
-                              ? `${product.options.length} price options`
+                            {product.variants?.length
+                              ? `${product.variants.length} variants`
                               : product.description || "No description"}
-                            {product.addOns?.length
-                              ? ` | ${product.addOns.length} add-ons`
-                              : ""}
                           </small>
                         </div>
                       </div>
@@ -145,7 +140,7 @@ export default function ProductsPage({
                     </td>
                     <td
                       className={`px-4 py-3 text-xs font-extrabold ${
-                        Number(product.stock) <= 5
+                        Number(product.stock) <= (product.lowStockThreshold ?? 5)
                           ? "text-amber-700"
                           : "text-slate-700"
                       }`}
@@ -157,19 +152,15 @@ export default function ProductsPage({
                         {product.isFeatured && (
                           <StatusBadge value="completed" label="Featured" />
                         )}
-                        {product.isPopular && (
-                          <StatusBadge value="processing" label="Popular" />
+                        {product.isBestSeller && (
+                          <StatusBadge value="processing" label="Best seller" />
                         )}
-                        {product.isComboMeal && (
-                          <StatusBadge value="paid" label="Combo meal" />
-                        )}
-                        {scheduled && (
-                          <StatusBadge value="pending" label="Timed" />
+                        {product.isNewArrival && (
+                          <StatusBadge value="paid" label="New arrival" />
                         )}
                         {!product.isFeatured &&
-                          !product.isPopular &&
-                          !product.isComboMeal &&
-                          !scheduled && (
+                          !product.isBestSeller &&
+                          !product.isNewArrival && (
                             <span className="text-xs font-bold text-slate-400">
                               Standard
                             </span>
@@ -178,15 +169,9 @@ export default function ProductsPage({
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge
-                        value={product.isAvailable ? "available" : "unavailable"}
-                        label={product.isAvailable ? "Available" : "Hidden"}
+                        value={product.status === "active" && product.isAvailable ? "available" : "unavailable"}
+                        label={product.status !== "active" ? product.status : product.isAvailable ? "Active" : "Hidden"}
                       />
-                      {product.isAvailable &&
-                        product.isTimeAvailable === false && (
-                          <small className="mt-1 block text-[11px] font-bold text-amber-700">
-                            Closed by time
-                          </small>
-                        )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">
                       <Button
@@ -203,8 +188,8 @@ export default function ProductsPage({
                         onClick={() => onDelete(product)}
                       >
                         {busyAction === `product-${product._id}`
-                          ? "Deleting..."
-                          : "Delete"}
+                          ? "Archiving..."
+                          : "Archive"}
                       </Button>
                     </td>
                   </tr>

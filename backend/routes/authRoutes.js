@@ -1,3 +1,5 @@
+import { forgotPassword, resetPassword, resendVerification, verifyEmail } from "../controllers/recoveryController.js";
+import { recoveryLimit } from "../middleware/recoveryLimit.js";
 import express from "express";
 import {
   addAddress,
@@ -22,7 +24,11 @@ import { authorize, protect } from "../middleware/authMiddleware.js";
 import { requirePermission } from "../middleware/permissionMiddleware.js";
 import { auditActivity } from "../utils/adminActivity.js";
 const router = express.Router();
-router.post("/register", register);
+router.post("/forgot-password", recoveryLimit("request"), forgotPassword);
+router.post("/reset-password", recoveryLimit("consume"), resetPassword);
+router.post("/verify-email", recoveryLimit("consume"), verifyEmail);
+router.post("/resend-verification", protect, recoveryLimit("request"), resendVerification);
+router.post("/register", recoveryLimit("register"), register);
 router.post("/login", login);
 router.post("/admin/login", adminLogin);
 router.get("/me", protect, getMe);

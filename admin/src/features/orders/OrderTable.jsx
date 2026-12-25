@@ -1,4 +1,4 @@
-import { ORDER_STATUSES, PAYMENT_STATUSES } from "../../constants/admin";
+import { orderStatusOptions, paymentStatusOptions } from "./orderOptions";
 import { dateTime, money, shortId, titleCase } from "../../utils/format";
 import StatusBadge from "../../components/ui/StatusBadge";
 
@@ -99,7 +99,7 @@ export default function OrderTable({
                 <select
                   className="h-10 px-3 text-sm bg-white border rounded-md outline-none border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-red-100"
                   value={order.orderStatus}
-                  disabled={busyAction === `order-${order._id}`}
+                  disabled={busyAction === `order-${order._id}` || order.checkoutVersion !== 3}
                   onClick={(event) => event.stopPropagation()}
                   onChange={(event) => {
                     const nextStatus = event.target.value;
@@ -107,7 +107,7 @@ export default function OrderTable({
                     else onUpdate(order._id, { orderStatus: nextStatus });
                   }}
                 >
-                  {ORDER_STATUSES.map((status) => (
+                  {orderStatusOptions(order).map((status) => (
                     <option key={status} value={status}>
                       {titleCase(status)}
                     </option>
@@ -120,13 +120,13 @@ export default function OrderTable({
                 <select
                   className="h-10 px-3 text-sm bg-white border rounded-md outline-none border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-red-100"
                   value={order.paymentStatus}
-                  disabled={busyAction === `order-${order._id}`}
+                  disabled={busyAction === `order-${order._id}` || order.checkoutVersion !== 3}
                   onClick={(event) => event.stopPropagation()}
                   onChange={(event) =>
                     onUpdate(order._id, { paymentStatus: event.target.value })
                   }
                 >
-                  {PAYMENT_STATUSES.map((status) => (
+                  {paymentStatusOptions(order).map((status) => (
                     <option key={status} value={status}>
                       {titleCase(status)}
                     </option>

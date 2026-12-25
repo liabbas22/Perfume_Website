@@ -1,0 +1,24 @@
+[
+  {
+    "name": "Mughal",
+    "slug": "mughal",
+    "categoryName": "Perfumes",
+    "brand": "",
+    "productType": "perfume",
+    "gender": "unisex",
+    "concentration": "EDP",
+    "status": "draft",
+    "description": "Sample catalog entry. Replace with approved product information before publishing.",
+    "shortDescription": "Example perfume with two sizes.",
+    "fragranceFamily": ["Woody"],
+    "fragranceNotes": { "top": [], "middle": [], "base": [] },
+    "images": [],
+    "variants": [
+      { "name": "30 ml", "size": "30 ml", "sku": "MUGHAL-30", "price": 5000, "stock": 10, "isDefault": true, "isAvailable": true },
+      { "name": "100 ml", "size": "100 ml", "sku": "MUGHAL-100", "price": 11000, "stock": 5, "isDefault": false, "isAvailable": true }
+    ],
+    "isFeatured": false,
+    "isBestSeller": false,
+    "isNewArrival": true
+  }
+]

@@ -1,3 +1,5 @@
+import { useCatalog, useCollectionProducts } from "../context/CatalogContext";
+import CatalogStatus from "../component/catalog/CatalogStatus";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -18,7 +20,8 @@ import useProductInteractions from "../hooks/useProductInteractions";
 const Products = ({ collectionKey = "shop" }) => {
   const collection = getCatalogCollection(collectionKey);
   const { recentlyViewedProducts } = useRecentlyViewed();
-  const catalogProducts = collection.products;
+  const catalogProducts = useCollectionProducts(collectionKey);
+  const { loading, error, retry } = useCatalog();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const isTablet = useMediaQuery("(min-width: 640px) and (max-width: 1023px)");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -26,7 +29,7 @@ const Products = ({ collectionKey = "shop" }) => {
   const catalog = useProductCatalog(catalogProducts, {
     initialGridColumns: 4,
     initialPageSize: 15,
-    initialSortBy: collection.defaultSort,
+    initialSortBy: ["best-selling", "relevant"].includes(collection.defaultSort) ? "featured" : collection.defaultSort,
   });
   const [priceDraft, setPriceDraft] = useState([0, catalog.maximumPrice]);
   const interactions = useProductInteractions();
@@ -77,6 +80,8 @@ const Products = ({ collectionKey = "shop" }) => {
       wishlistedProducts={interactions?.wishlistedProducts}
     />
   );
+
+  if (loading || error) return <main><CatalogStatus loading={loading} error={error} onRetry={retry} /></main>;
 
   return (
     <>
@@ -133,12 +138,12 @@ const Products = ({ collectionKey = "shop" }) => {
                     {collection.title}
                   </h1>
                   {collection.description && (
-                    <p className="mt-5 max-w-4xl text-sm leading-7 text-neutral-600 sm:text-base sm:leading-8">
+                    <p className="max-w-4xl mt-5 text-sm leading-7 text-neutral-600 sm:text-base sm:leading-8">
                       {collection.description}
                     </p>
                   )}
                 </div>
-                <p className="shrink-0 whitespace-nowrap text-sm text-neutral-500 lg:hidden">
+                <p className="text-sm shrink-0 whitespace-nowrap text-neutral-500 lg:hidden">
                   {catalog?.filteredProducts?.length} products
                 </p>
               </div>
@@ -194,10 +199,9 @@ const Products = ({ collectionKey = "shop" }) => {
         variant="drawer"
       >
         <div className="flex-1 px-5 pb-24 overflow-y-auto">{filters}</div>
-        <div className="absolute inset-x-0 bottom-0 p-4 bg-white border-t border-neutral-200 z-30">
+        <div className="absolute inset-x-0 bottom-0 z-30 p-4 bg-white border-t border-neutral-200">
           <button
-            className="inline-flex items-center justify-center w-full px-5 text-sm font-semibold text-white rounded-full min-h-12
-             bg-neutral-950"
+            className="inline-flex items-center justify-center w-full px-5 text-sm font-semibold text-white rounded-full min-h-12 bg-neutral-950"
             onClick={closeFilters}
             type="button"
           >

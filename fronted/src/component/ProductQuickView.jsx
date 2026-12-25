@@ -1,3 +1,5 @@
+import useVariantProduct from "../hooks/useVariantProduct";
+import VariantSelector from "./product/VariantSelector";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -37,8 +39,9 @@ const ProductQuickView = ({
   onAddToWishlist,
   onAfterClose,
   onClose,
-  product,
+  product: sourceProduct,
 }) => {
+  const { product, select } = useVariantProduct(sourceProduct);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [localWishlistState, setLocalWishlistState] = useState(false);
   const [quantity, setQuantity] = useState(1);
@@ -75,7 +78,7 @@ const ProductQuickView = ({
     setActiveImageIndex(0);
     setLocalWishlistState(false);
     setQuantity(1);
-  }, [product?.id]);
+  }, [product?.id, product?.selectedVariantId]);
 
   useEffect(() => {
     if (isOpen && product) trackProduct(product);
@@ -209,11 +212,10 @@ const ProductQuickView = ({
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none fixed left-0 top-0 hidden h-11 w-11 items-center justify-center
-             rounded-full border border-white/30 bg-white text-black opacity-0 shadow-xl transition-opacity duration-150 lg:flex"
+            className="fixed top-0 left-0 items-center justify-center hidden text-black transition-opacity duration-150 bg-white border rounded-full shadow-xl opacity-0 pointer-events-none h-11 w-11 border-white/30 lg:flex"
             ref={closeCursorRef}
           >
-            <FiX className="h-5 w-5" />
+            <FiX className="w-5 h-5" />
           </span>
 
           <motion.section
@@ -253,7 +255,7 @@ const ProductQuickView = ({
               ref={closeButtonRef}
               type="button"
             >
-              <FiX aria-hidden="true" className="h-5 w-5" />
+              <FiX aria-hidden="true" className="w-5 h-5" />
             </button>
 
             <div className="md:grid md:min-h-[35rem] md:grid-cols-[0.92fr_1.08fr] lg:min-h-[42rem] lg:grid-cols-[1.05fr_0.95fr]">
@@ -277,7 +279,7 @@ const ProductQuickView = ({
                       <motion.img
                         alt={activeImage.alt}
                         animate={{ opacity: 1, scale: 1 }}
-                        className="absolute inset-0 h-full w-full object-cover"
+                        className="absolute inset-0 object-cover w-full h-full"
                         decoding="async"
                         exit={{ opacity: 0 }}
                         initial={
@@ -309,7 +311,7 @@ const ProductQuickView = ({
                 {galleryImages?.length > 1 && (
                   <div
                     aria-label="Choose product image"
-                    className="mx-auto mt-4 flex max-w-full items-center justify-center gap-3 overflow-x-auto pb-1"
+                    className="flex items-center justify-center max-w-full gap-3 pb-1 mx-auto mt-4 overflow-x-auto"
                     role="group"
                   >
                     {galleryImages?.map((image, index) => {
@@ -331,7 +333,7 @@ const ProductQuickView = ({
                           <img
                             alt=""
                             aria-hidden="true"
-                            className="h-full w-full rounded-lg object-cover"
+                            className="object-cover w-full h-full rounded-lg"
                             src={image.src}
                             style={{
                               objectPosition: image.position || "center",
@@ -357,8 +359,9 @@ const ProductQuickView = ({
                   >
                     {product.name}
                   </h2>
+                  <VariantSelector product={product} onSelect={select} />
 
-                  <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 md:mt-3 lg:mt-5">
+                  <div className="flex flex-wrap items-center mt-5 gap-x-3 gap-y-2 md:mt-3 lg:mt-5">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
                         product.inStock
@@ -376,9 +379,9 @@ const ProductQuickView = ({
                     </span>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-4 lg:mt-6">
+                  <div className="flex flex-wrap items-center gap-3 mt-6 md:mt-4 lg:mt-6">
                     {product.compareAtPrice && (
-                      <span className="text-base text-neutral-400 line-through sm:text-lg">
+                      <span className="text-base line-through text-neutral-400 sm:text-lg">
                         {formatPrice(product.compareAtPrice)}
                       </span>
                     )}
@@ -393,7 +396,7 @@ const ProductQuickView = ({
                   </div>
 
                   <p
-                    className="mt-6 max-w-xl text-sm leading-7 text-neutral-600 sm:text-base md:hidden lg:block"
+                    className="max-w-xl mt-6 text-sm leading-7 text-neutral-600 sm:text-base md:hidden lg:block"
                     id="quick-view-description"
                   >
                     Discover this refined {category.toLowerCase()} and review
@@ -401,17 +404,17 @@ const ProductQuickView = ({
                     adding it to your fragrance collection.
                   </p>
 
-                  <div className="my-7 h-px bg-neutral-200 md:my-5 lg:my-7" />
+                  <div className="h-px my-7 bg-neutral-200 md:my-5 lg:my-7" />
 
                   <div className="flex flex-wrap items-end justify-between gap-5">
                     <div>
                       <p className="mb-2 text-xs font-bold uppercase tracking-[0.13em] text-neutral-600">
                         Quantity
                       </p>
-                      <div className="inline-flex h-12 items-center rounded-full border border-neutral-300 bg-white">
+                      <div className="inline-flex items-center h-12 bg-white border rounded-full border-neutral-300">
                         <button
                           aria-label="Decrease quantity"
-                          className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
+                          className="flex items-center justify-center transition-colors rounded-full h-11 w-11 text-neutral-700 hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                           disabled={quantity === 1}
                           onClick={() =>
                             setQuantity((current) =>
@@ -420,25 +423,25 @@ const ProductQuickView = ({
                           }
                           type="button"
                         >
-                          <FiMinus aria-hidden="true" className="h-4 w-4" />
+                          <FiMinus aria-hidden="true" className="w-4 h-4" />
                         </button>
                         <output
                           aria-live="polite"
-                          className="min-w-10 text-center text-sm font-semibold text-neutral-950"
+                          className="text-sm font-semibold text-center min-w-10 text-neutral-950"
                         >
                           {quantity}
                         </output>
                         <button
                           aria-label="Increase quantity"
-                          className="flex h-11 w-11 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
+                          className="flex items-center justify-center transition-colors rounded-full h-11 w-11 text-neutral-700 hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                           onClick={() =>
                             setQuantity((current) =>
-                              Math.min(10, current + 1),
+                              Math.min(Math.max(1, product.stock), 99, current + 1),
                             )
                           }
                           type="button"
                         >
-                          <FiPlus aria-hidden="true" className="h-4 w-4" />
+                          <FiPlus aria-hidden="true" className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -453,7 +456,7 @@ const ProductQuickView = ({
                     </div>
                   </div>
 
-                  <div className="mt-8 flex gap-3">
+                  <div className="flex gap-3 mt-8">
                     <button
                       className="group inline-flex min-h-14 flex-1 items-center justify-center gap-3 rounded-full border border-neutral-950 bg-neutral-950 px-5 text-sm font-bold text-white transition-[background-color,color,box-shadow] duration-300 hover:bg-white hover:text-neutral-950 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-3 disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-300 disabled:text-neutral-600"
                       disabled={!product.inStock}
@@ -484,13 +487,13 @@ const ProductQuickView = ({
                     >
                       <FiHeart
                         aria-hidden="true"
-                        className="h-5 w-5"
+                        className="w-5 h-5"
                         fill={isWishlisted ? "currentColor" : "none"}
                       />
                     </button>
                   </div>
 
-                  <p className="mt-4 text-center text-xs leading-5 text-neutral-500">
+                  <p className="mt-4 text-xs leading-5 text-center text-neutral-500">
                     Secure checkout · Carefully packed · Nationwide delivery
                   </p>
                 </div>

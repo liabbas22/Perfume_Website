@@ -46,7 +46,7 @@ export const productAvailability = (product, now = new Date()) => {
     };
   }
 
-  const isManuallyAvailable = product.isAvailable !== false;
+  const isManuallyAvailable = product.isAvailable !== false && (!product.status || product.status === "active");
   if (!isManuallyAvailable) {
     return {
       isManuallyAvailable,

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Secrets - kabhi commit na karein
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Build output
+build/
+dist/
+coverage/
+
+# Logs
+*.log
+
+# Local helper folders
+.codex-temp/
+code-delivery/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

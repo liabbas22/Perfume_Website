@@ -127,6 +127,10 @@ const reportMatch = ({ start, end }) => ({
   createdAt: { $gte: start, $lt: end },
 });
 
+const collectedExpression = { $cond: [
+  { $gt: [{ $ifNull: ["$paidAmount", 0] }, 0] }, "$paidAmount",
+  { $cond: [{ $in: ["$paymentStatus", ["paid", "refunded"]] }, "$total", 0] },
+] };
 const activeOrderExpression = { $ne: ["$orderStatus", "cancelled"] };
 const activeMatch = (range) => ({
   ...reportMatch(range),
@@ -254,11 +258,7 @@ const summaryReport = async (range) => {
           $sum: { $cond: [activeOrderExpression, "$deliveryFee", 0] },
         },
         refundAmount: { $sum: "$refundAmount" },
-        paidAmount: {
-          $sum: {
-            $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$total", 0],
-          },
-        },
+        paidAmount: { $sum: collectedExpression },
         pendingAmount: {
           $sum: {
             $cond: [{ $eq: ["$paymentStatus", "pending"] }, "$total", 0],
@@ -280,6 +280,7 @@ const summaryReport = async (range) => {
     deliveryFees: money(summary.deliveryFees),
     refundAmount: money(summary.refundAmount),
     paidAmount: money(summary.paidAmount),
+    netReceived: money(Number(summary.paidAmount || 0) - Number(summary.refundAmount || 0)),
     pendingAmount: money(summary.pendingAmount),
     averageOrderValue: activeOrders
       ? money(Number(summary.netSales || 0) / activeOrders)
@@ -356,7 +357,7 @@ const paymentReport = async (range) => {
           amount: { $sum: "$total" },
           paid: {
             $sum: {
-              $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$total", 0],
+              $cond: [{ $gt: [collectedExpression, 0] }, collectedExpression, 0],
             },
           },
           pending: {

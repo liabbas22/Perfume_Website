@@ -2,7 +2,8 @@ export const LOW_STOCK_THRESHOLD = 5;
 
 const stockAlertPayload = (product) => {
   const stock = Number(product?.stock);
-  if (!product?._id || !Number.isFinite(stock) || stock > LOW_STOCK_THRESHOLD)
+  const threshold = Number(product?.lowStockThreshold ?? LOW_STOCK_THRESHOLD);
+  if (!product?._id || !Number.isFinite(stock) || stock > threshold)
     return null;
 
   return {
@@ -14,7 +15,7 @@ const stockAlertPayload = (product) => {
       stock,
     },
     kind: stock === 0 ? "out_of_stock" : "low_stock",
-    threshold: LOW_STOCK_THRESHOLD,
+    threshold,
   };
 };
 

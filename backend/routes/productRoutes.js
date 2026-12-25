@@ -1,6 +1,8 @@
 import express from "express";
 import {
   getProducts,
+  getAdminProducts,
+  getProductBySlug,
   getProductById,
   createProduct,
   deleteProduct,
@@ -15,8 +17,10 @@ import { auditActivity } from "../utils/adminActivity.js";
 const router = express.Router();
 
 router.get("/", getProducts);
+router.get("/admin", protect, authorize("admin"), requirePermission("menu:manage"), getAdminProducts);
 router.get("/admin/export", protect, authorize("admin"), requirePermission("menu:manage"), exportProducts);
 router.post("/admin/import", protect, authorize("admin"), requirePermission("menu:manage"), auditActivity("product.import", "product"), importProducts);
+router.get("/slug/:slug", getProductBySlug);
 router.get("/:id", getProductById);
 router.post("/", protect, authorize("admin"), requirePermission("menu:manage"), auditActivity("product.create", "product"), createProduct);
 router.patch("/:id", protect, authorize("admin"), requirePermission("menu:manage"), auditActivity("product.update", "product"), updateProduct);

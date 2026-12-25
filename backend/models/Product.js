@@ -24,7 +24,6 @@ const variantSchema = new mongoose.Schema(
   { _id: true },
 );
 
-// Kept during migration so the existing admin, cart and offers remain usable.
 const legacyOptionSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -117,7 +116,7 @@ const productSchema = new mongoose.Schema(
     },
     brand: {
       type: String,
-      default: "Usman Baig Fragrances",
+      default: "",
       trim: true,
       maxlength: 100,
     },
@@ -134,6 +133,7 @@ const productSchema = new mongoose.Schema(
     variants: { type: [variantSchema], default: [] },
     options: { type: [legacyOptionSchema], default: [] },
     stock: { type: Number, default: 0, min: 0 },
+    inventoryVersion: { type: Number, default: 0, min: 0 },
     lowStockThreshold: { type: Number, default: 5, min: 0 },
     gender: {
       type: String,
@@ -160,6 +160,8 @@ const productSchema = new mongoose.Schema(
       base: { type: [String], default: [] },
     },
     occasions: { type: [String], default: [] },
+    ingredients: { type: [String], default: [] },
+    highlights: { type: [String], default: [] },
     tags: { type: [String], default: [] },
     averageRating: { type: Number, default: 0, min: 0, max: 5 },
     reviewCount: { type: Number, default: 0, min: 0 },
@@ -177,11 +179,16 @@ const productSchema = new mongoose.Schema(
     displayOrder: { type: Number, default: 0 },
     seo: {
       title: { type: String, default: "", trim: true, maxlength: 70 },
-      description: { type: String, default: "", trim: true, maxlength: 170 },
+      description: {
+        type: String,
+        default: "",
+        trim: true,
+        maxlength: 170,
+      },
       keywords: { type: [String], default: [] },
     },
 
-    // Legacy restaurant fields. Remove after the admin/order migration phase.
+    // Retained for compatibility with existing restaurant records.
     addOns: { type: [addOnSchema], default: [] },
     availabilitySchedule: {
       type: availabilityScheduleSchema,
@@ -199,23 +206,109 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.pre("validate", function setDerivedProductFields() {
-  if (!this.slug && this.name) this.slug = createSlug(this.name, "product");
-  if (!this.image && this.images?.length) this.image = this.images[0].url;
+  if (!this.slug && this.name) {
+    this.slug = createSlug(this.name, "product");
+  }
+
+  if (this.slug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(this.slug)) {
+    this.invalidate(
+      "slug",
+      "Use lowercase letters, numbers and hyphens for the slug",
+    );
+  }
+
+  if (this.sku === "") {
+    this.sku = undefined;
+  }
+
+  if (!this.image && this.images?.length) {
+    this.image = this.images[0].url;
+  }
 
   if (this.variants?.length) {
     const defaultVariant =
-      this.variants.find((variant) => variant.isDefault) || this.variants[0];
+      this.variants.find((variant) => variant.isDefault) ||
+      this.variants[0];
+
+    if (
+      this.variants.filter((variant) => variant.isDefault).length > 1
+    ) {
+      this.invalidate("variants", "Choose only one default variant");
+    }
+
+    const skus = this.variants
+      .map((variant) => variant.sku)
+      .filter(Boolean);
+
+    if (new Set(skus).size !== skus.length) {
+      this.invalidate(
+        "variants",
+        "Variant SKUs must be different within a product",
+      );
+    }
+
+    const ids = this.variants.map((variant) => String(variant._id));
+
+    if (new Set(ids).size !== ids.length) {
+      this.invalidate("variants", "Variant IDs must be different");
+    }
+
+    defaultVariant.isDefault = true;
     this.price = defaultVariant.price;
+    this.compareAtPrice = defaultVariant.compareAtPrice;
+
     this.stock = this.variants.reduce(
       (total, variant) => total + Number(variant.stock || 0),
       0,
+    );
+  }
+
+  for (const variant of this.variants || []) {
+    if (!Number.isInteger(variant.stock)) {
+      this.invalidate("variants", "Variant stock must be a whole number");
+    }
+
+    if (
+      variant.compareAtPrice !== null &&
+      variant.compareAtPrice <= variant.price
+    ) {
+      this.invalidate(
+        "variants",
+        "Variant compare price must exceed its selling price",
+      );
+    }
+  }
+
+  if (
+    this.compareAtPrice !== null &&
+    this.compareAtPrice <= this.price
+  ) {
+    this.invalidate(
+      "compareAtPrice",
+      "Compare price must exceed selling price",
     );
   }
 });
 
 productSchema.virtual("isOnSale").get(function isOnSale() {
   return Boolean(
-    this.compareAtPrice && this.compareAtPrice > 0 && this.compareAtPrice > this.price,
+    this.compareAtPrice &&
+    this.compareAtPrice > 0 &&
+    this.compareAtPrice > this.price,
+  );
+});
+
+productSchema.virtual("inStock").get(function inStock() {
+  return (
+    this.status === "active" &&
+    this.isAvailable &&
+    (
+      this.variants.length
+        ? this.variants.some(
+            (variant) => variant.isAvailable && variant.stock > 0,
+          )
+        : this.stock > 0
+    )
   );
 });
 
@@ -226,7 +319,14 @@ productSchema.index({
   tags: "text",
   fragranceFamily: "text",
 });
-productSchema.index({ status: 1, productType: 1, category: 1, isAvailable: 1 });
+
+productSchema.index({
+  status: 1,
+  productType: 1,
+  category: 1,
+  isAvailable: 1,
+});
+
 productSchema.index({
   isFeatured: -1,
   isBestSeller: -1,

@@ -71,9 +71,7 @@ const AnnouncementBar = () => {
           aria-label="Store announcement"
           className="relative z-[60] overflow-hidden bg-[#1c1c1a] text-white"
           exit={{ height: 0, opacity: 0 }}
-          initial={
-            shouldReduceMotion ? false : { height: 0, opacity: 0 }
-          }
+          initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0 : 0.28,
             ease: [0.22, 1, 0.36, 1],
@@ -82,15 +80,14 @@ const AnnouncementBar = () => {
           <div className="relative mx-auto flex min-h-[50px] max-w-[1440px] items-center justify-center px-14 py-2 sm:min-h-[54px] sm:px-16">
             <a
               className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-sm text-center text-xs font-semibold leading-5 tracking-[0.01em] text-white transition-colors hover:text-[#efd59e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#efd59e] focus-visible:ring-offset-4 focus-visible:ring-offset-[#1c1c1a] sm:text-sm"
-              href="#new-arrivals"
+              href="/products"
             >
               <FiTruck
                 aria-hidden="true"
                 className="h-4 w-4 shrink-0 text-[#d8b878] sm:h-[18px] sm:w-[18px]"
               />
               <span>
-                Free shipping on all products above{" "}
-                <strong className="font-bold text-white">Rs. 3,999</strong>
+                Delivery charges confirmed at checkout
                 <span aria-hidden="true"> — </span>
                 <span className="font-bold underline decoration-[#d8b878] underline-offset-4">
                   Shop now
@@ -104,7 +101,7 @@ const AnnouncementBar = () => {
               onClick={dismissUntilTomorrow}
               type="button"
             >
-              <FiX aria-hidden="true" className="h-5 w-5" />
+              <FiX aria-hidden="true" className="w-5 h-5" />
             </button>
           </div>
         </motion.aside>

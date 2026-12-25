@@ -1,14 +1,23 @@
 import { dateTime, money, shortId, titleCase } from "./format";
 
-const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character) => ({
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  "\"": "&quot;",
-  "'": "&#039;",
-}[character]));
+const escapeHtml = (value = "") =>
+  String(value).replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;",
+      })[character],
+  );
 
-const addressMarkup = (address = {}) => [address.line1, address.line2, address.area, address.city].filter(Boolean).map(escapeHtml).join("<br />") || "-";
+const addressMarkup = (address = {}) =>
+  [address.line1, address.line2, address.area, address.city]
+    .filter(Boolean)
+    .map(escapeHtml)
+    .join("<br />") || "-";
 
 const printStyles = `
   @page{margin:12mm}
@@ -84,7 +93,9 @@ const printDocument = (title, content) => {
   }
 
   printWindow.document.open();
-  printWindow.document.write(`<!doctype html><html><head><meta charset="utf-8" /><title>${escapeHtml(title)}</title><style>${printStyles}</style></head><body>${content}</body></html>`);
+  printWindow.document.write(
+    `<!doctype html><html><head><meta charset="utf-8" /><title>${escapeHtml(title)}</title><style>${printStyles}</style></head><body>${content}</body></html>`,
+  );
   printWindow.document.close();
   window.setTimeout(() => {
     printWindow.focus();
@@ -95,20 +106,44 @@ const printDocument = (title, content) => {
 export const printOrderInvoice = (order) => {
   const address = order.deliveryAddress || {};
   const items = order.items || [];
-  const itemRows = items.map((item) => {
-    const paidQuantity = Number(item.quantity || 0);
-    const freeQuantity = Number(item.freeQuantity || 0);
-    const totalQuantity = paidQuantity + freeQuantity;
-    const addOns = (item.addOns || []).length ? `<div class="muted">Add-ons: ${(item.addOns || []).map((addOn) => `${escapeHtml(addOn.name)} (+${escapeHtml(money(addOn.price))})`).join(", ")}</div>` : "";
-    return `<tr><td><strong>${escapeHtml(item.name || "Menu item")}</strong>${item.optionName ? `<div class="muted">${escapeHtml(item.optionName)}</div>` : ""}${addOns}${freeQuantity > 0 ? `<div class="muted">+ ${freeQuantity} free item${freeQuantity > 1 ? "s" : ""}</div>` : ""}${item.specialInstructions ? `<div class="note">Note: ${escapeHtml(item.specialInstructions)}</div>` : ""}</td><td class="right">${paidQuantity}${freeQuantity > 0 ? ` + ${freeQuantity} free` : ""}</td><td class="right">${escapeHtml(money(item.price))}</td><td class="right"><strong>${escapeHtml(money(Number(item.price || 0) * totalQuantity))}</strong></td></tr>`;
-  }).join("");
-  const hasOfferBreakdownLine = (order.offerBreakdown || []).some((detail) => order.offer?.name && detail.offerName === order.offer.name && Number(detail.discount || 0) > 0);
-  const couponLine = order.coupon?.code ? `<div class="total-line muted"><span>Coupon (${escapeHtml(order.coupon.code)})</span><strong>- ${escapeHtml(money(order.coupon.discount))}</strong></div>` : "";
-  const offerLine = order.offer?.name && !hasOfferBreakdownLine ? `<div class="total-line muted"><span>Offer (${escapeHtml(order.offer.name)})</span><strong>- ${escapeHtml(money(order.offer.discount))}</strong></div>` : "";
-  const loyaltyLine = order.loyaltyDiscount ? `<div class="total-line muted"><span>${escapeHtml(order.loyaltyDiscount.label)}</span><strong>- ${escapeHtml(money(order.loyaltyDiscount.discount))}</strong></div>` : "";
-  const offerBreakdown = (order.offerBreakdown || []).map((detail) => `<div class="total-line muted"><span>${Number(detail.quantity || 0)} x ${escapeHtml(detail.productName || "Menu item")}${Number(detail.freeQuantity || 0) > 0 ? ` + ${Number(detail.freeQuantity || 0)} free` : ""} - ${escapeHtml(detail.offerName || "Offer")}</span><strong>- ${escapeHtml(money(detail.discount))}</strong></div>`).join("");
-  const discountLine = Number(order.discount) > 0 ? `<div class="total-line"><span>Total savings</span><strong>- ${escapeHtml(money(order.discount))}</strong></div>${couponLine}${offerLine}${loyaltyLine}${offerBreakdown}` : "";
-  const content = `<main class="document invoice"><header class="header"><div><div class="brand">Harmain Restaurant</div><div class="eyebrow">Customer invoice</div><h1 class="title">Order receipt</h1></div><div><div class="order-number">${escapeHtml(shortId(order._id))}</div><div class="muted">${escapeHtml(dateTime(order.createdAt))}</div></div></header><section class="grid"><div class="panel"><span class="label">Customer</span><strong>${escapeHtml(order.user?.name || address.fullName || "Customer")}</strong><div class="muted">${escapeHtml(order.user?.email || "")}</div><div class="muted">${escapeHtml(address.phone || "")}</div></div><div class="panel"><span class="label">Delivery address</span><strong>${escapeHtml(address.fullName || "-")}</strong><div class="muted">${addressMarkup(address)}</div>${address.instructions ? `<div class="note">Delivery note: ${escapeHtml(address.instructions)}</div>` : ""}</div></section><table class="items"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Total</th></tr></thead><tbody>${itemRows}</tbody></table><section class="totals"><div class="total-line"><span>Subtotal</span><strong>${escapeHtml(money(order.subtotal))}</strong></div>${discountLine}<div class="total-line"><span>Delivery fee</span><strong>${escapeHtml(money(order.deliveryFee))}</strong></div><div class="total-line grand"><span>Grand total</span><span>${escapeHtml(money(order.total))}</span></div></section><footer class="footer">Payment: ${escapeHtml(titleCase(order.paymentStatus || "pending"))} | Method: ${escapeHtml(titleCase(order.paymentMethod || "cash_on_delivery"))}</footer></main>`;
+  const itemRows = items
+    .map((item) => {
+      const paidQuantity = Number(item.quantity || 0);
+      const freeQuantity = Number(item.freeQuantity || 0);
+      const totalQuantity = paidQuantity + freeQuantity;
+      const addOns = (item.addOns || []).length
+        ? `<div class="muted">Add-ons: ${(item.addOns || []).map((addOn) => `${escapeHtml(addOn.name)} (+${escapeHtml(money(addOn.price))})`).join(", ")}</div>`
+        : "";
+      return `<tr><td><strong>${escapeHtml(item.name || "Product")}</strong>${item.optionName ? `<div class="muted">${escapeHtml(item.optionName)}</div>` : ""}${addOns}${freeQuantity > 0 ? `<div class="muted">+ ${freeQuantity} free item${freeQuantity > 1 ? "s" : ""}</div>` : ""}${item.specialInstructions ? `<div class="note">Note: ${escapeHtml(item.specialInstructions)}</div>` : ""}</td><td class="right">${paidQuantity}${freeQuantity > 0 ? ` + ${freeQuantity} free` : ""}</td><td class="right">${escapeHtml(money(item.price))}</td><td class="right"><strong>${escapeHtml(money(Number(item.price || 0) * totalQuantity))}</strong></td></tr>`;
+    })
+    .join("");
+  const hasOfferBreakdownLine = (order.offerBreakdown || []).some(
+    (detail) =>
+      order.offer?.name &&
+      detail.offerName === order.offer.name &&
+      Number(detail.discount || 0) > 0,
+  );
+  const couponLine = order.coupon?.code
+    ? `<div class="total-line muted"><span>Coupon (${escapeHtml(order.coupon.code)})</span><strong>- ${escapeHtml(money(order.coupon.discount))}</strong></div>`
+    : "";
+  const offerLine =
+    order.offer?.name && !hasOfferBreakdownLine
+      ? `<div class="total-line muted"><span>Offer (${escapeHtml(order.offer.name)})</span><strong>- ${escapeHtml(money(order.offer.discount))}</strong></div>`
+      : "";
+  const loyaltyLine = order.loyaltyDiscount
+    ? `<div class="total-line muted"><span>${escapeHtml(order.loyaltyDiscount.label)}</span><strong>- ${escapeHtml(money(order.loyaltyDiscount.discount))}</strong></div>`
+    : "";
+  const offerBreakdown = (order.offerBreakdown || [])
+    .map(
+      (detail) =>
+        `<div class="total-line muted"><span>${Number(detail.quantity || 0)} x ${escapeHtml(detail.productName || "Product")}${Number(detail.freeQuantity || 0) > 0 ? ` + ${Number(detail.freeQuantity || 0)} free` : ""} - ${escapeHtml(detail.offerName || "Offer")}</span><strong>- ${escapeHtml(money(detail.discount))}</strong></div>`,
+    )
+    .join("");
+  const discountLine =
+    Number(order.discount) > 0
+      ? `<div class="total-line"><span>Total savings</span><strong>- ${escapeHtml(money(order.discount))}</strong></div>${couponLine}${offerLine}${loyaltyLine}${offerBreakdown}`
+      : "";
+  const content = `<main class="document invoice"><header class="header"><div><div class="brand">Fragrance Store</div><div class="eyebrow">Customer invoice</div><h1 class="title">Order receipt</h1></div><div><div class="order-number">${escapeHtml(order.orderNumber || shortId(order._id))}</div><div class="muted">${escapeHtml(dateTime(order.createdAt))}</div></div></header><section class="grid"><div class="panel"><span class="label">Customer</span><strong>${escapeHtml(order.user?.name || address.fullName || "Customer")}</strong><div class="muted">${escapeHtml(order.user?.email || "")}</div><div class="muted">${escapeHtml(address.phone || "")}</div></div><div class="panel"><span class="label">Delivery address</span><strong>${escapeHtml(address.fullName || "-")}</strong><div class="muted">${addressMarkup(address)}</div>${address.instructions ? `<div class="note">Delivery note: ${escapeHtml(address.instructions)}</div>` : ""}</div></section><table class="items"><thead><tr><th>Item</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Total</th></tr></thead><tbody>${itemRows}</tbody></table><section class="totals"><div class="total-line"><span>Subtotal</span><strong>${escapeHtml(money(order.subtotal))}</strong></div>${discountLine}<div class="total-line"><span>Delivery fee</span><strong>${escapeHtml(money(order.deliveryFee))}</strong></div><div class="total-line grand"><span>Grand total</span><span>${escapeHtml(money(order.total))}</span></div></section><footer class="footer">Payment: ${escapeHtml(titleCase(order.paymentStatus || "pending"))} | Method: ${escapeHtml(titleCase(order.paymentMethod || "cash_on_delivery"))}</footer></main>`;
   printDocument(`Invoice ${shortId(order._id)}`, content);
 };
 
@@ -118,28 +153,35 @@ export const printKitchenReceipt = (order) => {
   const comboIncludesMarkup = (item, parentQuantity) => {
     const comboItems = item.comboItems || [];
     if (!comboItems.length) return "";
-    const rows = comboItems.map((comboItem) => {
-      const quantity = Math.max(1, Number(comboItem.quantity || 1)) * parentQuantity;
-      const optionName = comboItem.optionName
-        ? ` <em>Size: ${escapeHtml(comboItem.optionName)}</em>`
-        : "";
-      return `<li><span>x${quantity}</span><b>${escapeHtml(comboItem.name || "Combo item")}${optionName}</b></li>`;
-    }).join("");
+    const rows = comboItems
+      .map((comboItem) => {
+        const quantity =
+          Math.max(1, Number(comboItem.quantity || 1)) * parentQuantity;
+        const optionName = comboItem.optionName
+          ? ` <em>Size: ${escapeHtml(comboItem.optionName)}</em>`
+          : "";
+        return `<li><span>x${quantity}</span><b>${escapeHtml(comboItem.name || "Combo item")}${optionName}</b></li>`;
+      })
+      .join("");
     return `<div class="combo-includes"><strong>Deal includes</strong><ul>${rows}</ul></div>`;
   };
-  const itemRows = items.map((item) => {
-    const paidQuantity = Number(item.quantity || 0);
-    const freeQuantity = Number(item.freeQuantity || 0);
-    const totalQuantity = paidQuantity + freeQuantity;
-    const addOns = (item.addOns || []).length ? `<div class="kitchen-note">Add-ons: ${(item.addOns || []).map((addOn) => escapeHtml(addOn.name)).join(", ")}</div>` : "";
-    const comboItems = comboIncludesMarkup(item, totalQuantity);
-    return `<li><div class="kitchen-item-main"><span class="quantity">x${totalQuantity}</span><div><span class="item-name">${escapeHtml(item.name || "Menu item")}</span>${item.optionName ? `<span class="option">Size: ${escapeHtml(item.optionName)}</span>` : ""}${freeQuantity > 0 ? `<span class="option">${freeQuantity} free included</span>` : ""}</div></div>${comboItems}${addOns}${item.specialInstructions ? `<div class="kitchen-note">Special instruction: ${escapeHtml(item.specialInstructions)}</div>` : ""}</li>`;
-  }).join("");
+  const itemRows = items
+    .map((item) => {
+      const paidQuantity = Number(item.quantity || 0);
+      const freeQuantity = Number(item.freeQuantity || 0);
+      const totalQuantity = paidQuantity + freeQuantity;
+      const addOns = (item.addOns || []).length
+        ? `<div class="kitchen-note">Add-ons: ${(item.addOns || []).map((addOn) => escapeHtml(addOn.name)).join(", ")}</div>`
+        : "";
+      const comboItems = comboIncludesMarkup(item, totalQuantity);
+      return `<li><div class="kitchen-item-main"><span class="quantity">x${totalQuantity}</span><div><span class="item-name">${escapeHtml(item.name || "Product")}</span>${item.optionName ? `<span class="option">Size: ${escapeHtml(item.optionName)}</span>` : ""}${freeQuantity > 0 ? `<span class="option">${freeQuantity} free included</span>` : ""}</div></div>${comboItems}${addOns}${item.specialInstructions ? `<div class="kitchen-note">Special instruction: ${escapeHtml(item.specialInstructions)}</div>` : ""}</li>`;
+    })
+    .join("");
   const totalPrepItems = items.reduce(
     (sum, item) =>
       sum + Number(item.quantity || 0) + Number(item.freeQuantity || 0),
     0,
   );
-  const content = `<main class="document kitchen"><header class="header"><div><div class="brand">Harmain Restaurant</div><div class="eyebrow">Kitchen receipt</div><h1 class="title">Prepare this order</h1></div><div><div class="order-number">${escapeHtml(shortId(order._id))}</div><div class="muted">${escapeHtml(dateTime(order.createdAt))}</div></div></header><section class="kitchen-summary"><div class="summary-card"><span class="label">Status</span><b>${escapeHtml(titleCase(order.orderStatus || "placed"))}</b></div><div class="summary-card"><span class="label">Prep items</span><b>${totalPrepItems}</b></div><div class="summary-card"><span class="label">Payment</span><b>${escapeHtml(titleCase(order.paymentStatus || "pending"))}</b></div></section><section class="grid"><div class="panel"><span class="label">Customer</span><strong>${escapeHtml(order.user?.name || address.fullName || "Customer")}</strong><div class="muted">${escapeHtml(address.phone || "")}</div></div><div class="panel"><span class="label">Delivery</span><strong>${addressMarkup(address)}</strong></div></section><div class="kitchen-section-title">Items to prepare</div><ol class="kitchen-items">${itemRows}</ol>${address.instructions ? `<div class="delivery-note"><strong>Delivery instruction:</strong> ${escapeHtml(address.instructions)}</div>` : ""}<footer class="footer">Printed for kitchen operations. Check quantity, size, add-ons and special instructions before dispatch.</footer></main>`;
-  printDocument(`Kitchen receipt ${shortId(order._id)}`, content);
+  const content = `<main class="document kitchen"><header class="header"><div><div class="brand">Fragrance Store</div><div class="eyebrow">Packing slip</div><h1 class="title">Pack this order</h1></div><div><div class="order-number">${escapeHtml(order.orderNumber || shortId(order._id))}</div><div class="muted">${escapeHtml(dateTime(order.createdAt))}</div></div></header><section class="kitchen-summary"><div class="summary-card"><span class="label">Status</span><b>${escapeHtml(titleCase(order.orderStatus || "placed"))}</b></div><div class="summary-card"><span class="label">Units to pack</span><b>${totalPrepItems}</b></div><div class="summary-card"><span class="label">Payment</span><b>${escapeHtml(titleCase(order.paymentStatus || "pending"))}</b></div></section><section class="grid"><div class="panel"><span class="label">Customer</span><strong>${escapeHtml(order.user?.name || address.fullName || "Customer")}</strong><div class="muted">${escapeHtml(address.phone || "")}</div></div><div class="panel"><span class="label">Delivery</span><strong>${addressMarkup(address)}</strong></div></section><div class="kitchen-section-title">Items to pack</div><ol class="kitchen-items">${itemRows}</ol>${address.instructions ? `<div class="delivery-note"><strong>Delivery instruction:</strong> ${escapeHtml(address.instructions)}</div>` : ""}<footer class="footer">Check product, size and quantity before dispatch.</footer></main>`;
+  printDocument(`Packing slip ${shortId(order._id)}`, content);
 };

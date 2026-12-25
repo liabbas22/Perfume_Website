@@ -7,11 +7,9 @@ import {
   useState,
 } from "react";
 
-import {
-  defaultWishlistSlugs,
-  WISHLIST_STORAGE_KEY,
-} from "../data/wishlist/wishlistData";
-import { getProductBySlug } from "../data/productDetailsData";
+import { WISHLIST_STORAGE_KEY } from "../data/wishlist/wishlistData";
+import { useCatalog } from "./CatalogContext";
+const defaultWishlistSlugs = [];
 
 const WishlistContext = createContext(null);
 
@@ -26,13 +24,16 @@ const getStoredWishlist = () => {
     if (storedWishlist === null) return defaultWishlistSlugs;
 
     const parsedWishlist = JSON.parse(storedWishlist);
-    return Array.isArray(parsedWishlist) ? parsedWishlist : defaultWishlistSlugs;
+    return Array.isArray(parsedWishlist)
+      ? parsedWishlist
+      : defaultWishlistSlugs;
   } catch {
     return defaultWishlistSlugs;
   }
 };
 
 export const WishlistProvider = ({ children }) => {
+  const { products } = useCatalog();
   const [wishlistSlugs, setWishlistSlugs] = useState(getStoredWishlist);
 
   useEffect(() => {
@@ -71,9 +72,9 @@ export const WishlistProvider = ({ children }) => {
   const items = useMemo(
     () =>
       wishlistSlugs
-        .map((slug) => getProductBySlug(slug))
+        .map((slug) => products.find((product) => product.slug === slug))
         .filter(Boolean),
-    [wishlistSlugs],
+    [wishlistSlugs, products],
   );
 
   const value = useMemo(
@@ -84,12 +85,7 @@ export const WishlistProvider = ({ children }) => {
       toggleWishlist,
       wishlistedProducts,
     }),
-    [
-      clearWishlist,
-      items,
-      toggleWishlist,
-      wishlistedProducts,
-    ],
+    [clearWishlist, items, toggleWishlist, wishlistedProducts],
   );
 
   return (

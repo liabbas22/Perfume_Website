@@ -1,14 +1,22 @@
 import express from "express";
 import {
-  addItem,
-  clearCart,
   getUserCart,
-  removeItem,
+  clearCheckedOutCart,
+  replaceCart,
+  addItem,
   updateItem,
+  removeItem,
+  clearCart,
 } from "../controllers/cartController.js";
 import { protect } from "../middleware/authMiddleware.js";
 const router = express.Router();
 router.use(protect);
-router.route("/").get(getUserCart).post(addItem).delete(clearCart);
+router.post("/clear-checked-out", clearCheckedOutCart);
+router
+  .route("/")
+  .get(getUserCart)
+  .put(replaceCart)
+  .post(addItem)
+  .delete(clearCart);
 router.route("/:productId").patch(updateItem).delete(removeItem);
 export default router;

@@ -1,9 +1,9 @@
 import Coupon from "../models/Coupon.js";
+import { quote } from "../utils/perfumeCheckout.js";
+import { moneyMinor, normalizeCheckout } from "../utils/checkoutRules.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import {
-  couponSummary,
   normalizeCouponCode,
-  validateCoupon,
 } from "../utils/couponService.js";
 
 const requestError = (message) => {
@@ -14,8 +14,9 @@ const requestError = (message) => {
 
 const numberValue = (value, label, { min = 0, integer = false } = {}) => {
   const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed < min || (integer && !Number.isInteger(parsed)))
+  if (!Number.isFinite(parsed) || parsed < min || (integer && !Number.isSafeInteger(parsed)))
     throw requestError(`${label} is invalid.`);
+  if (!integer) moneyMinor(parsed, label);
   return parsed;
 };
 
@@ -93,6 +94,9 @@ export const updateCoupon = asyncHandler(async (req, res) => {
   const current = await Coupon.findById(req.params.id);
   if (!current) return res.status(404).json({ message: "Coupon not found" });
 
+  if (req.body.code !== undefined && normalizeCouponCode(req.body.code) !== current.code)
+    throw requestError("Coupon codes cannot be renamed. Create a new code instead.");
+
   const coupon = await Coupon.findByIdAndUpdate(
     req.params.id,
     couponPayload({ ...current.toObject(), ...req.body }),
@@ -102,22 +106,14 @@ export const updateCoupon = asyncHandler(async (req, res) => {
 });
 
 export const deleteCoupon = asyncHandler(async (req, res) => {
-  const coupon = await Coupon.findByIdAndDelete(req.params.id);
+  const coupon = await Coupon.findByIdAndUpdate(req.params.id, { $set: { isActive: false } }, { new: true });
   if (!coupon) return res.status(404).json({ message: "Coupon not found" });
-  res.json({ message: "Coupon deleted" });
+  res.json({ message: "Coupon deactivated; usage history is preserved" });
 });
 
 export const validateCouponCode = asyncHandler(async (req, res) => {
-  const subtotal = numberValue(req.body.subtotal, "Order total", { min: 0.01 });
-  const { coupon, discount } = await validateCoupon({
-    code: req.body.code,
-    subtotal,
-    userId: req.user._id,
-  });
-  res.json({
-    coupon: couponSummary(coupon),
-    subtotal,
-    discount,
-    total: Math.max(0, subtotal - discount),
-  });
+  const input = normalizeCheckout({ ...req.body, couponCode: req.body.couponCode ?? req.body.code });
+  if (!input.couponCode) throw requestError("Enter a coupon code.");
+  // Same server-priced quote as checkout; a client subtotal is never trusted.
+  res.json(await quote(input, null, req.user._id));
 });

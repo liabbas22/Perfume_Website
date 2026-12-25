@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 
-import { productCatalog } from "../data/productDetailsData";
+import { useCatalog } from "./CatalogContext";
 
 const RECENTLY_VIEWED_STORAGE_KEY = "al-firdous-recently-viewed";
 const MAX_RECENTLY_VIEWED_ITEMS = 12;
@@ -31,12 +31,8 @@ const getStoredProductKeys = () => {
   }
 };
 
-const findCatalogProduct = (key) =>
-  productCatalog.find(
-    (product) => product.slug === key || product.id === key,
-  );
-
 export const RecentlyViewedProvider = ({ children }) => {
+  const { products } = useCatalog();
   const [productKeys, setProductKeys] = useState(getStoredProductKeys);
 
   useEffect(() => {
@@ -51,16 +47,23 @@ export const RecentlyViewedProvider = ({ children }) => {
     if (!productKey) return;
 
     setProductKeys((currentKeys) =>
-      [
-        productKey,
-        ...currentKeys.filter((key) => key !== productKey),
-      ].slice(0, MAX_RECENTLY_VIEWED_ITEMS),
+      [productKey, ...currentKeys.filter((key) => key !== productKey)].slice(
+        0,
+        MAX_RECENTLY_VIEWED_ITEMS,
+      ),
     );
   }, []);
 
   const recentlyViewedProducts = useMemo(
-    () => productKeys.map(findCatalogProduct).filter(Boolean),
-    [productKeys],
+    () =>
+      productKeys
+        .map((key) =>
+          products.find(
+            (product) => product.slug === key || product.id === key,
+          ),
+        )
+        .filter(Boolean),
+    [productKeys, products],
   );
 
   const value = useMemo(

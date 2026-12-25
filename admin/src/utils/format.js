@@ -2,7 +2,7 @@ export const money = (value) =>
   `Rs. ${new Intl.NumberFormat("en-PK").format(Number(value || 0))}`;
 
 export const titleCase = (value = "") =>
-  value.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
+  value === "preparing" ? "Packing" : value.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
 
 export const shortId = (value = "") => `#${value.slice(-6).toUpperCase()}`;
 

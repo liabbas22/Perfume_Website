@@ -41,7 +41,9 @@ function MetricCard({ label, value, caption, accent = false }) {
   return (
     <article className="min-h-32 rounded-lg border border-slate-200 bg-white p-5">
       <span className="text-xs font-extrabold text-slate-500">{label}</span>
-      <strong className={`my-4 block text-3xl font-extrabold ${accent ? "text-brand-700" : "text-slate-900"}`}>
+      <strong
+        className={`my-4 block text-3xl font-extrabold ${accent ? "text-brand-700" : "text-slate-900"}`}
+      >
         {value}
       </strong>
       <small className="text-xs text-slate-500">{caption}</small>
@@ -64,15 +66,24 @@ function EmptyState({ label }) {
 
 function SalesBucket({ title, rows }) {
   const salesRows = safeList(rows);
-  const maxRevenue = Math.max(...salesRows.map((row) => Number(row.revenue || 0)), 1);
+  const maxRevenue = Math.max(
+    ...salesRows.map((row) => Number(row.revenue || 0)),
+    1,
+  );
 
   return (
     <article className="grid h-[360px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <SectionHeader title={title} caption="Sales, discounts, and order count" />
+      <SectionHeader
+        title={title}
+        caption="Sales, discounts, and order count"
+      />
       {salesRows.length ? (
         <div className="grid content-start gap-3 overflow-y-auto p-5">
           {salesRows.map((row) => (
-            <div key={row.label} className="grid grid-cols-[92px_minmax(0,1fr)_auto] items-center gap-3 text-xs">
+            <div
+              key={row.label}
+              className="grid grid-cols-[92px_minmax(0,1fr)_auto] items-center gap-3 text-xs"
+            >
               <span className="font-bold text-slate-600">{row.label}</span>
               <div className="h-2 overflow-hidden rounded-full bg-slate-100">
                 <span
@@ -98,7 +109,10 @@ function BestSellingTable({ rows }) {
   const items = safeList(rows);
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <SectionHeader title="Best-selling items" caption="Ranked by total prepared quantity" />
+      <SectionHeader
+        title="Best-selling items"
+        caption="Ranked by total prepared quantity"
+      />
       {items.length ? (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
@@ -114,13 +128,27 @@ function BestSellingTable({ rows }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {items.map((item) => (
-                <tr key={`${item.product || item.name}-${item.optionName || "regular"}`}>
-                  <td className="px-5 py-4 font-extrabold text-slate-800">{itemName(item)}</td>
-                  <td className="px-5 py-4 text-right font-bold text-slate-700">{item.quantity}</td>
-                  <td className="px-5 py-4 text-right text-slate-600">{item.paidQuantity}</td>
-                  <td className="px-5 py-4 text-right text-slate-600">{item.freeQuantity}</td>
-                  <td className="px-5 py-4 text-right text-slate-600">{item.orderCount}</td>
-                  <td className="px-5 py-4 text-right font-extrabold text-slate-900">{money(item.revenue)}</td>
+                <tr
+                  key={`${item.product || item.name}-${item.optionName || "regular"}`}
+                >
+                  <td className="px-5 py-4 font-extrabold text-slate-800">
+                    {itemName(item)}
+                  </td>
+                  <td className="px-5 py-4 text-right font-bold text-slate-700">
+                    {item.quantity}
+                  </td>
+                  <td className="px-5 py-4 text-right text-slate-600">
+                    {item.paidQuantity}
+                  </td>
+                  <td className="px-5 py-4 text-right text-slate-600">
+                    {item.freeQuantity}
+                  </td>
+                  <td className="px-5 py-4 text-right text-slate-600">
+                    {item.orderCount}
+                  </td>
+                  <td className="px-5 py-4 text-right font-extrabold text-slate-900">
+                    {money(item.revenue)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -139,18 +167,33 @@ function PaymentReport({ payments }) {
   return (
     <section className="grid gap-5 xl:grid-cols-2">
       <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <SectionHeader title="Payment status" caption="Pending, paid, failed, and refunded totals" />
+        <SectionHeader
+          title="Payment status"
+          caption="Pending, paid, failed, and refunded totals"
+        />
         {byStatus.length ? (
           <div className="divide-y divide-slate-100">
             {byStatus.map((entry) => (
-              <div key={entry.status || "unknown"} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
+              <div
+                key={entry.status || "unknown"}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4"
+              >
                 <div>
-                  <StatusBadge value={entry.status || "pending"} label={titleCase(entry.status || "pending")} />
-                  <p className="mt-2 text-xs text-slate-500">{entry.orders} orders</p>
+                  <StatusBadge
+                    value={entry.status || "pending"}
+                    label={titleCase(entry.status || "pending")}
+                  />
+                  <p className="mt-2 text-xs text-slate-500">
+                    {entry.orders} orders
+                  </p>
                 </div>
                 <div className="text-right">
-                  <b className="block text-sm text-slate-900">{money(entry.amount)}</b>
-                  <small className="text-slate-500">Refunds {money(entry.refunds)}</small>
+                  <b className="block text-sm text-slate-900">
+                    {money(entry.amount)}
+                  </b>
+                  <small className="text-slate-500">
+                    Refunds {money(entry.refunds)}
+                  </small>
                 </div>
               </div>
             ))}
@@ -161,18 +204,32 @@ function PaymentReport({ payments }) {
       </article>
 
       <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <SectionHeader title="Payment methods" caption="Collection split by payment method" />
+        <SectionHeader
+          title="Payment methods"
+          caption="Collection split by payment method"
+        />
         {byMethod.length ? (
           <div className="divide-y divide-slate-100">
             {byMethod.map((entry) => (
-              <div key={entry.method || "unknown"} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
+              <div
+                key={entry.method || "unknown"}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4"
+              >
                 <div>
-                  <b className="block text-sm text-slate-800">{titleCase(entry.method || "unknown")}</b>
-                  <small className="text-slate-500">{entry.orders} orders</small>
+                  <b className="block text-sm text-slate-800">
+                    {titleCase(entry.method || "unknown")}
+                  </b>
+                  <small className="text-slate-500">
+                    {entry.orders} orders
+                  </small>
                 </div>
                 <div className="text-right">
-                  <b className="block text-sm text-slate-900">{money(entry.amount)}</b>
-                  <small className="text-slate-500">Paid {money(entry.paid)} | Pending {money(entry.pending)}</small>
+                  <b className="block text-sm text-slate-900">
+                    {money(entry.amount)}
+                  </b>
+                  <small className="text-slate-500">
+                    Paid {money(entry.paid)} | Pending {money(entry.pending)}
+                  </small>
                 </div>
               </div>
             ))}
@@ -193,28 +250,48 @@ function CancellationReport({ data }) {
   return (
     <section className="grid gap-5 xl:grid-cols-[.85fr_1.15fr]">
       <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <SectionHeader title="Cancelled orders report" caption="Reasons and refund exposure" />
+        <SectionHeader
+          title="Cancelled orders report"
+          caption="Reasons and refund exposure"
+        />
         {reasons.length ? (
           <div className="divide-y divide-slate-100">
             {reasons.map((entry) => (
-              <div key={entry.reason || "other"} className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4">
+              <div
+                key={entry.reason || "other"}
+                className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-4"
+              >
                 <div>
-                  <b className="block text-sm text-slate-800">{titleCase(entry.reason || "other")}</b>
-                  <small className="text-slate-500">{entry.orders} cancellations</small>
+                  <b className="block text-sm text-slate-800">
+                    {titleCase(entry.reason || "other")}
+                  </b>
+                  <small className="text-slate-500">
+                    {entry.orders} cancellations
+                  </small>
                 </div>
                 <div className="text-right">
-                  <b className="block text-sm text-brand-700">{money(entry.lostSales)}</b>
-                  <small className="text-slate-500">Refund {money(entry.refundAmount)}</small>
+                  <b className="block text-sm text-brand-700">
+                    {money(entry.lostSales)}
+                  </b>
+                  <small className="text-slate-500">
+                    Refund {money(entry.refundAmount)}
+                  </small>
                 </div>
               </div>
             ))}
             {refundStatuses.length > 0 && (
               <div className="bg-slate-50 px-5 py-4">
-                <b className="text-xs uppercase tracking-wide text-slate-500">Refund status</b>
+                <b className="text-xs uppercase tracking-wide text-slate-500">
+                  Refund status
+                </b>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {refundStatuses.map((entry) => (
-                    <span key={entry.status || "none"} className="rounded-full bg-white px-3 py-2 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200">
-                      {titleCase(entry.status || "not_required")}: {entry.orders} / {money(entry.amount)}
+                    <span
+                      key={entry.status || "none"}
+                      className="rounded-full bg-white px-3 py-2 text-xs font-extrabold text-slate-700 ring-1 ring-slate-200"
+                    >
+                      {titleCase(entry.status || "not_required")}:{" "}
+                      {entry.orders} / {money(entry.amount)}
                     </span>
                   ))}
                 </div>
@@ -227,7 +304,10 @@ function CancellationReport({ data }) {
       </article>
 
       <article className="grid h-[350px] grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-lg border border-slate-200 bg-white">
-        <SectionHeader title="Recent cancellations" caption="Latest cancelled orders for follow-up" />
+        <SectionHeader
+          title="Recent cancellations"
+          caption="Latest cancelled orders for follow-up"
+        />
         {recentOrders.length ? (
           <div className="min-h-0 overflow-auto">
             <table className="min-w-full text-left text-sm">
@@ -243,11 +323,23 @@ function CancellationReport({ data }) {
               <tbody className="divide-y divide-slate-100">
                 {recentOrders.map((order) => (
                   <tr key={order._id}>
-                    <td className="px-5 py-4 font-extrabold text-slate-800">{shortId(order._id)}</td>
-                    <td className="px-5 py-4 text-slate-600">{order.user?.name || order.deliveryAddress?.fullName || "Customer"}</td>
-                    <td className="px-5 py-4 text-slate-600">{titleCase(order.cancellationReason || "other")}</td>
-                    <td className="px-5 py-4 text-slate-600">{titleCase(order.refundStatus || "not_required")}</td>
-                    <td className="px-5 py-4 text-right font-extrabold text-slate-900">{money(order.total)}</td>
+                    <td className="px-5 py-4 font-extrabold text-slate-800">
+                      {shortId(order._id)}
+                    </td>
+                    <td className="px-5 py-4 text-slate-600">
+                      {order.user?.name ||
+                        order.deliveryAddress?.fullName ||
+                        "Customer"}
+                    </td>
+                    <td className="px-5 py-4 text-slate-600">
+                      {titleCase(order.cancellationReason || "other")}
+                    </td>
+                    <td className="px-5 py-4 text-slate-600">
+                      {titleCase(order.refundStatus || "not_required")}
+                    </td>
+                    <td className="px-5 py-4 text-right font-extrabold text-slate-900">
+                      {money(order.total)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -265,7 +357,10 @@ function StockUsageReport({ rows }) {
   const items = safeList(rows);
   return (
     <article className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-      <SectionHeader title="Stock usage report" caption="Prepared units, cancelled units, and current stock" />
+      <SectionHeader
+        title="Stock usage report"
+        caption="Prepared units, cancelled units, and current stock"
+      />
       {items.length ? (
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
@@ -281,17 +376,35 @@ function StockUsageReport({ rows }) {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {items.map((item) => (
-                <tr key={`${item.product || item.name}-${item.optionName || "regular"}`}>
-                  <td className="px-5 py-4 font-extrabold text-slate-800">{itemName(item)}</td>
-                  <td className="px-5 py-4 text-right font-bold text-slate-700">{item.usedUnits}</td>
-                  <td className="px-5 py-4 text-right text-slate-600">{item.cancelledUnits}</td>
-                  <td className="px-5 py-4 text-right text-slate-600">{item.orderedUnits}</td>
+                <tr
+                  key={`${item.product || item.name}-${item.optionName || "regular"}`}
+                >
+                  <td className="px-5 py-4 font-extrabold text-slate-800">
+                    {itemName(item)}
+                  </td>
+                  <td className="px-5 py-4 text-right font-bold text-slate-700">
+                    {item.usedUnits}
+                  </td>
+                  <td className="px-5 py-4 text-right text-slate-600">
+                    {item.cancelledUnits}
+                  </td>
+                  <td className="px-5 py-4 text-right text-slate-600">
+                    {item.orderedUnits}
+                  </td>
                   <td className="px-5 py-4 text-right">
-                    <span className={Number(item.currentStock || 0) <= 5 ? "font-extrabold text-brand-700" : "font-bold text-slate-700"}>
+                    <span
+                      className={
+                        Number(item.currentStock || 0) <= 5
+                          ? "font-extrabold text-brand-700"
+                          : "font-bold text-slate-700"
+                      }
+                    >
                       {item.currentStock ?? "-"}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-right font-extrabold text-slate-900">{money(item.revenue)}</td>
+                  <td className="px-5 py-4 text-right font-extrabold text-slate-900">
+                    {money(item.revenue)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -319,7 +432,10 @@ function ReportLoadingSkeleton() {
             </div>
             <div className="grid content-start gap-4 p-5">
               {[0, 1, 2, 3, 4].map((row) => (
-                <div key={row} className="grid grid-cols-[92px_minmax(0,1fr)_80px] items-center gap-3">
+                <div
+                  key={row}
+                  className="grid grid-cols-[92px_minmax(0,1fr)_80px] items-center gap-3"
+                >
                   <SkeletonLine className="h-3 w-20" />
                   <SkeletonLine className="h-2 w-full rounded-full" />
                   <SkeletonLine className="h-4 w-20" />
@@ -355,13 +471,16 @@ export default function ReportsPage({
     <div className="mt-6 grid gap-5">
       <section className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-base font-extrabold text-slate-900">Business reports</h2>
+          <h2 className="text-base font-extrabold text-slate-900">
+            Business reports
+          </h2>
           <p className="mt-1 text-sm text-slate-500">
             Sales, product movement, cancellations, payments, and stock usage.
           </p>
           {selectedRange && (
             <p className="mt-2 text-xs font-bold text-slate-500">
-              {dateTime(selectedRange.from)} to {dateTime(selectedRange.to)} | {selectedRange.timeZone}
+              {dateTime(selectedRange.from)} to {dateTime(selectedRange.to)} |{" "}
+              {selectedRange.timeZone}
             </p>
           )}
         </div>
@@ -371,7 +490,9 @@ export default function ReportsPage({
           onChange={(event) => onRangeChange(event.target.value)}
         >
           {REPORT_RANGES.map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
+            <option key={value} value={value}>
+              {label}
+            </option>
           ))}
         </select>
       </section>
@@ -389,10 +510,32 @@ export default function ReportsPage({
         </>
       ) : (
         <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <MetricCard label="Net sales" value={money(summary.netSales)} caption="Non-cancelled order total" />
-          <MetricCard label="Orders" value={summary.activeOrders || 0} caption={`${summary.deliveredOrders || 0} delivered`} />
-          <MetricCard label="Average order" value={money(summary.averageOrderValue)} caption="Across non-cancelled orders" />
-          <MetricCard label="Cancelled" value={summary.cancelledOrders || 0} caption={`Refund exposure ${money(summary.refundAmount)}`} accent />
+          <MetricCard
+            label="Order value"
+            value={money(summary.netSales)}
+            caption="Non-cancelled order total"
+          />
+          <MetricCard
+            label="Net received"
+            value={money(summary.netReceived)}
+            caption="Recorded payments less completed refunds; grouped by order date"
+          />
+          <MetricCard
+            label="Orders"
+            value={summary.activeOrders || 0}
+            caption={`${summary.deliveredOrders || 0} delivered`}
+          />
+          <MetricCard
+            label="Average order"
+            value={money(summary.averageOrderValue)}
+            caption="Across non-cancelled orders"
+          />
+          <MetricCard
+            label="Cancelled"
+            value={summary.cancelledOrders || 0}
+            caption={`Completed refunds ${money(summary.refundAmount)}`}
+            accent
+          />
         </section>
       )}
 

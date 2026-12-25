@@ -14,6 +14,7 @@ const useModalAccessibility = ({
   initialFocusRef,
   isEscapeBlocked = false,
   isOpen,
+  lockScroll = true,
   onClose,
 }) => {
   useEffect(() => {
@@ -58,17 +59,21 @@ const useModalAccessibility = ({
       }
     };
 
-    document.body.style.overflow = "hidden";
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    if (lockScroll) {
+      document.body.style.overflow = "hidden";
+      if (scrollbarWidth > 0) {
+        document.body.style.paddingRight = `${scrollbarWidth}px`;
+      }
     }
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousBodyOverflow;
-      document.body.style.paddingRight = previousBodyPaddingRight;
+      if (lockScroll) {
+        document.body.style.overflow = previousBodyOverflow;
+        document.body.style.paddingRight = previousBodyPaddingRight;
+      }
       previouslyFocusedElement?.focus?.();
     };
   }, [
@@ -76,6 +81,7 @@ const useModalAccessibility = ({
     initialFocusRef,
     isEscapeBlocked,
     isOpen,
+    lockScroll,
     onClose,
   ]);
 };

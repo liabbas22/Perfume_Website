@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { newArrivalProducts } from "../data/tempData";
+import { useCollectionProducts } from "../context/CatalogContext";
 import NewArrivalCard from "./NewArrivalCard";
 
 const INITIAL_PRODUCT_COUNT = 4;
@@ -11,6 +11,7 @@ const NewArrivalCollection = ({
   onAddToWishlist,
   onQuickView,
 }) => {
+  const newArrivalProducts = useCollectionProducts("new-arrivals");
   const [visibleProductCount, setVisibleProductCount] = useState(
     INITIAL_PRODUCT_COUNT,
   );

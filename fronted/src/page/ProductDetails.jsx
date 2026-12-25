@@ -7,12 +7,9 @@ import ProductGallery from "../component/product/ProductGallery";
 import ProductInformation from "../component/product/ProductInformation";
 import ProductPurchasePanel from "../component/product/ProductPurchasePanel";
 import ProductRail from "../component/product/ProductRail";
-import ProductReviews from "../component/product/ProductReviews";
-import {
-  getProductBySlug,
-  getRelatedProducts,
-  getReviewsForProduct,
-} from "../data/productDetailsData";
+import { useCatalog } from "../context/CatalogContext";
+import useLiveProduct from "../hooks/useLiveProduct";
+import CatalogStatus from "../component/catalog/CatalogStatus";
 import { useCart } from "../context/CartContext";
 import { useRecentlyViewed } from "../context/RecentlyViewedContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -25,9 +22,24 @@ const ProductDetails = () => {
     useRecentlyViewed();
   const productOrigin = useProductOrigin();
   const { slug } = useParams();
-  const product = useMemo(() => getProductBySlug(slug), [slug]);
-  const reviews = useMemo(() => getReviewsForProduct(product), [product]);
-  const relatedProducts = useMemo(() => getRelatedProducts(product), [product]);
+  const { product, loading, error, retry } = useLiveProduct(slug);
+  const {
+    products,
+    loading: catalogLoading,
+    error: catalogError,
+    retry: retryCatalog,
+  } = useCatalog();
+  const relatedProducts = useMemo(
+    () =>
+      products
+        .filter(
+          (entry) =>
+            entry.id !== product?.id &&
+            entry.productType === product?.productType,
+        )
+        .slice(0, 8),
+    [products, product],
+  );
   const recentlyViewedProducts = recentlyViewedHistory.slice(0, 8);
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState(null);
@@ -49,7 +61,9 @@ const ProductDetails = () => {
     const previousTitle = document.title;
 
     if (product) {
-      document.title = `${product.name} | Al Firdous Fragrances`;
+      document.title =
+        product.seo?.title ||
+        [product.name, product.brand].filter(Boolean).join(" | ");
     }
 
     window.scrollTo({ top: 0, behavior: "auto" });
@@ -62,6 +76,13 @@ const ProductDetails = () => {
   useEffect(() => {
     if (product) trackProduct(product);
   }, [product, trackProduct]);
+
+  if (loading || error)
+    return (
+      <main>
+        <CatalogStatus loading={loading} error={error} onRetry={retry} />
+      </main>
+    );
 
   if (!product) {
     return (
@@ -133,18 +154,24 @@ const ProductDetails = () => {
 
             <div className="min-w-0">
               <ProductPurchasePanel
+                canAddToCart={!catalogLoading && !catalogError}
                 isWishlisted={wishlistedProducts.has(product.slug)}
                 onAddToCart={addItem}
                 onToggleWishlist={toggleWishlist}
                 product={product}
               />
               <ProductInformation product={product} />
+              {(catalogLoading || catalogError) && (
+                <CatalogStatus
+                  loading={catalogLoading}
+                  error={catalogError}
+                  onRetry={retryCatalog}
+                />
+              )}
             </div>
           </div>
         </div>
       </div>
-
-      <ProductReviews product={product} reviews={reviews} />
 
       <ProductRail
         eyebrow="Complete your collection"

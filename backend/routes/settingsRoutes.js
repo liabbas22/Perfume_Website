@@ -4,10 +4,15 @@ import { authorize, protect } from "../middleware/authMiddleware.js";
 import { requirePermission } from "../middleware/permissionMiddleware.js";
 import { auditActivity } from "../utils/adminActivity.js";
 
+import { getShippingSettings, updateShippingSettings } from "../controllers/shippingController.js";
+
 const router = express.Router();
 
 router.use(protect, authorize("admin"), requirePermission("delivery:manage"));
 router.get("/delivery", getDeliverySettingsForAdmin);
 router.patch("/delivery", auditActivity("delivery_settings.update", "settings"), updateDeliverySettings);
+
+router.get("/shipping", getShippingSettings);
+router.patch("/shipping", auditActivity("shipping_settings.update", "settings"), updateShippingSettings);
 
 export default router;

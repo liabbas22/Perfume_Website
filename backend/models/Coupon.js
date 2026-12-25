@@ -6,6 +6,7 @@ const couponSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
+      immutable: true,
       trim: true,
       uppercase: true,
       match: /^[A-Z0-9_-]{3,24}$/,

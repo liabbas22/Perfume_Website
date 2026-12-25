@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiMinus, FiPlus, FiX } from "react-icons/fi";
+import useModalAccessibility from "../hooks/useModalAccessibility";
 
 const priceFormatter = new Intl.NumberFormat("en-PK");
 const formatPrice = (price) => `Rs.${priceFormatter.format(price)}`;
@@ -16,21 +17,20 @@ const CartItemEditor = ({
   onSave,
 }) => {
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
   const [configurations, setConfigurations] = useState([]);
+
+  useModalAccessibility({
+    dialogRef,
+    initialFocusRef: closeButtonRef,
+    isOpen,
+    lockScroll: false, // The cart drawer owns the page scroll lock.
+    onClose,
+  });
 
   const availableSizes = useMemo(() => {
     if (!item) return [];
-    if (item.availableSizes?.length > 1) return item.availableSizes;
-
-    const sizeValue = Number?.parseFloat(item.selectedSize);
-    const isSmallOilSize =
-      item.selectedSize?.toLowerCase().includes("ml") &&
-      Number.isFinite(sizeValue) &&
-      sizeValue <= 12;
-
-    return isSmallOilSize
-      ? ["3 ml", "6 ml", "12 ml"]
-      : [item.selectedSize || "Standard"];
+    return item.availableSizes?.length ? item.availableSizes : [item.selectedSize || "Standard"];
   }, [item]);
 
   useEffect(() => {
@@ -44,24 +44,6 @@ const CartItemEditor = ({
       },
     ]);
   }, [item]);
-
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const focusFrame = window.requestAnimationFrame(() => {
-      closeButtonRef.current?.focus();
-    });
-    const handleEscape = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    return () => {
-      window.cancelAnimationFrame(focusFrame);
-      document.removeEventListener("keydown", handleEscape);
-    };
-  }, [isOpen, onClose]);
 
   const updateConfiguration = (optionId, updates) => {
     setConfigurations((currentConfigurations) =>
@@ -125,6 +107,7 @@ const CartItemEditor = ({
           transition={{ duration: 0.32, ease: "easeOut" }}
         >
           <motion.form
+            ref={dialogRef}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             aria-labelledby="cart-item-editor-heading"
             aria-modal="true"
@@ -146,7 +129,7 @@ const CartItemEditor = ({
               ease: [0.22, 1, 0.36, 1],
             }}
           >
-            <header className="flex items-center justify-between border-b border-neutral-200 px-5 py-5 sm:px-8">
+            <header className="flex items-center justify-between px-5 py-5 border-b border-neutral-200 sm:px-8">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-800">
                   Customize your selection
@@ -160,21 +143,21 @@ const CartItemEditor = ({
               </div>
               <button
                 aria-label="Close product option editor"
-                className="flex h-11 w-11 items-center justify-center rounded-full bg-neutral-950 text-white transition-transform duration-300 hover:rotate-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
+                className="flex items-center justify-center text-white transition-transform duration-300 rounded-full h-11 w-11 bg-neutral-950 hover:rotate-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
                 onClick={onClose}
                 ref={closeButtonRef}
                 type="button"
               >
-                <FiX aria-hidden="true" className="h-5 w-5" />
+                <FiX aria-hidden="true" className="w-5 h-5" />
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-5 sm:px-8">
+            <div className="flex-1 px-5 overflow-y-auto sm:px-8">
               <AnimatePresence initial={false}>
                 {configurations.map((configuration, index) => (
                   <motion.section
                     animate={{ height: "auto", opacity: 1, y: 0 }}
-                    className="relative border-b border-neutral-200 py-6"
+                    className="relative py-6 border-b border-neutral-200"
                     exit={{ height: 0, opacity: 0, y: -12 }}
                     initial={
                       index === 0
@@ -190,13 +173,13 @@ const CartItemEditor = ({
                     {index > 0 && (
                       <button
                         aria-label={`Remove option ${index + 1}`}
-                        className="absolute -left-2 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-neutral-950 text-white shadow-md transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 sm:-left-4"
+                        className="absolute z-10 flex items-center justify-center text-white transition-transform rounded-full shadow-md -left-2 top-4 h-9 w-9 bg-neutral-950 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2 sm:-left-4"
                         onClick={() =>
                           removeConfiguration(configuration.id)
                         }
                         type="button"
                       >
-                        <FiX aria-hidden="true" className="h-4 w-4" />
+                        <FiX aria-hidden="true" className="w-4 h-4" />
                       </button>
                     )}
 
@@ -204,7 +187,7 @@ const CartItemEditor = ({
                       <div className="mx-auto aspect-square w-full max-w-32 overflow-hidden rounded-xl bg-[#f4f3f0] sm:mx-0">
                         <img
                           alt={item.imageAlt}
-                          className="h-full w-full object-cover"
+                          className="object-cover w-full h-full"
                           src={item.image}
                         />
                       </div>
@@ -217,15 +200,15 @@ const CartItemEditor = ({
                           {configuration.selectedSize}
                         </p>
                         <p className="mt-3 font-bold text-neutral-950">
-                          {formatPrice(item.price)}
+                          {formatPrice(item.variants?.find((variant) => variant.label === configuration.selectedSize)?.price ?? item.price)}
                         </p>
                         <p className="mt-4 text-xs font-bold uppercase tracking-[0.12em] text-neutral-500">
                           Quantity
                         </p>
-                        <div className="mt-2 inline-flex h-11 items-center rounded-full border border-neutral-300">
+                        <div className="inline-flex items-center mt-2 border rounded-full h-11 border-neutral-300">
                           <button
                             aria-label={`Decrease quantity for option ${index + 1}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
+                            className="flex items-center justify-center w-10 h-10 transition-colors rounded-full hover:bg-neutral-100 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                             disabled={configuration.quantity === 1}
                             onClick={() =>
                               updateConfiguration(configuration.id, {
@@ -236,18 +219,18 @@ const CartItemEditor = ({
                           >
                             <FiMinus
                               aria-hidden="true"
-                              className="h-4 w-4"
+                              className="w-4 h-4"
                             />
                           </button>
                           <output
                             aria-live="polite"
-                            className="min-w-9 text-center text-sm font-semibold"
+                            className="text-sm font-semibold text-center min-w-9"
                           >
                             {configuration.quantity}
                           </output>
                           <button
                             aria-label={`Increase quantity for option ${index + 1}`}
-                            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
+                            className="flex items-center justify-center w-10 h-10 transition-colors rounded-full hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950"
                             onClick={() =>
                               updateConfiguration(configuration.id, {
                                 quantity: Math.min(
@@ -260,7 +243,7 @@ const CartItemEditor = ({
                           >
                             <FiPlus
                               aria-hidden="true"
-                              className="h-4 w-4"
+                              className="w-4 h-4"
                             />
                           </button>
                         </div>
@@ -273,7 +256,7 @@ const CartItemEditor = ({
                             {configuration.selectedSize}
                           </span>
                         </legend>
-                        <div className="mt-3 flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2 mt-3">
                           {availableSizes.map((availableSize) => {
                             const isSelected =
                               configuration.selectedSize === availableSize;
@@ -310,12 +293,12 @@ const CartItemEditor = ({
                 onClick={addConfiguration}
                 type="button"
               >
-                <FiPlus aria-hidden="true" className="h-4 w-4" />
+                <FiPlus aria-hidden="true" className="w-4 h-4" />
                 Add more
               </button>
             </div>
 
-            <footer className="border-t border-neutral-200 bg-white p-4 sm:p-6">
+            <footer className="p-4 bg-white border-t border-neutral-200 sm:p-6">
               <button
                 className="inline-flex min-h-14 w-full items-center justify-center rounded-full bg-neutral-950 px-6 text-sm font-bold text-white transition-[background-color,box-shadow] hover:bg-amber-800 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-2"
                 type="submit"

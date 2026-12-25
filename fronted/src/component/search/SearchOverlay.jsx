@@ -8,7 +8,8 @@ import {
 } from "../../animation/overlayMotion";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
-import { productCatalog } from "../../data/productDetailsData";
+import { useCatalog } from "../../context/CatalogContext";
+import CatalogStatus from "../catalog/CatalogStatus";
 import useMediaQuery from "../../hooks/useMediaQuery";
 import useModalAccessibility from "../../hooks/useModalAccessibility";
 import useProductSearch from "../../hooks/useProductSearch";
@@ -17,6 +18,7 @@ import SearchHeader from "./SearchHeader";
 import SearchResults from "./SearchResults";
 
 const SearchOverlay = ({ isOpen, onClose }) => {
+  const { products: productCatalog, loading, error, retry } = useCatalog();
   const { addItem } = useCart();
   const { toggleWishlist, wishlistedProducts } = useWishlist();
   const dialogRef = useRef(null);
@@ -126,7 +128,7 @@ const SearchOverlay = ({ isOpen, onClose }) => {
                 resultCount={matchedProducts.length}
                 setQuery={setQuery}
               />
-              <SearchResults
+              {loading || error ? <CatalogStatus loading={loading} error={error} onRetry={retry} /> : <SearchResults
                 isShowingAll={isShowingAll}
                 matchedProducts={matchedProducts}
                 onAddToCart={handleAddToCart}
@@ -139,7 +141,7 @@ const SearchOverlay = ({ isOpen, onClose }) => {
                 suggestions={suggestions}
                 visibleProducts={visibleProducts}
                 wishlistedProducts={wishlistedProducts}
-              />
+              />}
             </section>
           </motion.div>
         )}

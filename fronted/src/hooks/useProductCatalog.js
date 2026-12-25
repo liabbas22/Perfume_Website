@@ -6,7 +6,7 @@ const getRoundedMaximum = (products) => {
     0,
   );
 
-  return Math.ceil(maximumPrice / 1000) * 1000;
+  return Math.max(1000, Math.ceil(maximumPrice / 1000) * 1000);
 };
 
 const sortProducts = (products, sortBy) => {
@@ -23,13 +23,16 @@ const sortProducts = (products, sortBy) => {
       return sortedProducts.sort((a, b) => b.price - a.price);
     case "best-selling":
       return sortedProducts.sort(
-        (a, b) =>
-          (b.recentSales || b.reviewCount || 0) -
-          (a.recentSales || a.reviewCount || 0),
+        (a, b) => Number(b.isBestSeller) - Number(a.isBestSeller),
       );
     case "date-asc":
-      return sortedProducts.reverse();
+      return sortedProducts.sort(
+        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+      );
     case "date-desc":
+      return sortedProducts.sort(
+        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+      );
     case "relevant":
     case "featured":
     default:
@@ -71,8 +74,10 @@ const useProductCatalog = (
       return counts;
     }, new Map());
 
-    return Array.from(categoryCounts, ([label, count]) => ({ count, label }))
-      .sort((a, b) => a.label.localeCompare(b.label));
+    return Array.from(categoryCounts, ([label, count]) => ({
+      count,
+      label,
+    })).sort((a, b) => a.label.localeCompare(b.label));
   }, [products]);
 
   const filteredProducts = useMemo(() => {

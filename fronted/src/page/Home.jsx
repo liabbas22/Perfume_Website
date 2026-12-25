@@ -1,3 +1,5 @@
+import { useCatalog } from "../context/CatalogContext";
+import CatalogStatus from "../component/catalog/CatalogStatus";
 import { useCallback, useState } from "react";
 import Collections from "../component/Collections";
 import CustomersReviews from "../component/CustomersReviews";
@@ -13,6 +15,7 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
 const Home = () => {
+  const { loading, error, retry } = useCatalog();
   const { addItem } = useCart();
   const { toggleWishlist, wishlistedProducts } = useWishlist();
   const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
@@ -36,6 +39,7 @@ const Home = () => {
       <HeroSection />
       <Features />
       <Collections />
+      <CatalogStatus loading={loading} error={error} onRetry={retry} />
       <NewArrivalCollection
         onAddToCart={addItem}
         onAddToWishlist={toggleWishlist}

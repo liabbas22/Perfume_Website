@@ -1,219 +1,180 @@
+import Order from "../models/Order.js";
 import Cart from "../models/Cart.js";
 import Product from "../models/Product.js";
 import asyncHandler from "../utils/asyncHandler.js";
-import { getComboSuggestionsForCart } from "../utils/offerService.js";
-import { productAvailability } from "../utils/productAvailability.js";
+import {
+  fail,
+  normalizeItems,
+  priceLines,
+  objectId,
+} from "../utils/checkoutRules.js";
 
-const populate = (cart) =>
-  cart.populate({
-    path: "items.product",
-    select: "name price image isAvailable stock options addOns availabilitySchedule",
-  });
-const getCart = (user) =>
-  Cart.findOneAndUpdate(
-    { user },
-    { $setOnInsert: { user } },
-    { new: true, upsert: true },
-  );
-const cartPayload = async (cart) => {
-  const populatedCart = await populate(cart);
-  const payload = populatedCart.toObject ? populatedCart.toObject() : populatedCart;
-  return {
-    ...payload,
-    comboSuggestions: await getComboSuggestionsForCart(populatedCart.items || []),
-  };
-};
-const normalizeSpecialInstructions = (value) =>
-  typeof value === "string" ? value.trim() : "";
-const normalizeAddOnRequest = (value) => {
-  if (Array.isArray(value)) return value.map(String).map((entry) => entry.trim()).filter(Boolean);
-  if (typeof value !== "string" || !value.trim()) return [];
+const intent = (item) => ({
+  productId: String(item.product),
+  variantId: item.variantId ? String(item.variantId) : null,
+  quantity: item.quantity,
+});
+async function load(user) {
+  let cart = await Cart.findOne({ user });
+  if (!cart) {
+    try {
+      cart = await Cart.create({ user, catalogVersion: 3 });
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      cart = await Cart.findOne({ user });
+    }
+  }
+  return cart;
+}
+async function save(cart, lines) {
+  cart.items = lines.map((line) => ({
+    product: line.productId,
+    variantId: line.variantId,
+    quantity: line.quantity,
+  }));
+  cart.catalogVersion = 3;
   try {
-    const parsed = JSON.parse(value);
-    if (Array.isArray(parsed))
-      return parsed.map(String).map((entry) => entry.trim()).filter(Boolean);
-  } catch {}
-  return value.split(",").map((entry) => entry.trim()).filter(Boolean);
-};
-const addOnsKey = (addOns = []) =>
-  addOns.map((addOn) => addOn.name.toLowerCase()).sort().join("|");
-const selectedAddOns = (product, requestedAddOns = []) => {
-  if (!requestedAddOns.length) return [];
-  const requested = new Set(requestedAddOns.map((entry) => entry.toLowerCase()));
-  const availableAddOns = product.addOns || [];
-  const matches = availableAddOns
-    .filter((addOn) => {
-      const id = addOn._id?.toString().toLowerCase();
-      const name = addOn.name?.toLowerCase();
-      return addOn.isAvailable !== false && (requested.has(id) || requested.has(name));
-    })
-    .map((addOn) => ({ name: addOn.name, price: addOn.price }));
-  if (matches.length !== requested.size) return null;
-  return matches;
-};
-const selected = (product, optionName, requestedAddOns = []) => {
-  const option = product.options?.find((entry) => entry.name === optionName);
-  if (optionName && !option) return null;
-  const addOns = selectedAddOns(product, requestedAddOns);
-  if (!addOns) return null;
-  const basePrice = option
-    ? (option.discountPrice ?? option.actualPrice)
-    : product.price;
-  const addOnTotal = addOns.reduce((sum, addOn) => sum + Number(addOn.price || 0), 0);
+    await cart.save();
+  } catch (error) {
+    if (error.name === "VersionError")
+      fail("Cart changed in another request. Reload it", 409);
+    throw error;
+  }
+}
+async function payload(cart) {
+  // Hydrated defaults must not classify a legacy stored document as migrated.
+  if (cart.$isDefault("catalogVersion"))
+    return {
+      _id: cart._id,
+      items: [],
+      needsMigration: true,
+      message: "Replace your old cart with PUT /api/cart",
+    };
+  const lines = cart.items.map(intent);
+  const products = await Product.find({
+    _id: { $in: lines.map((line) => line.productId) },
+  })
+    .populate("category", "isActive")
+    .lean();
+  const issues = [];
+  const items = lines.map((line) => {
+    try {
+      return { ...line, ...priceLines([line], products)[0], available: true };
+    } catch (error) {
+      issues.push({ ...line, message: error.message });
+      return { ...line, available: false };
+    }
+  });
   return {
-    optionName: option?.name || "",
-    addOns,
-    addOnsKey: addOnsKey(addOns),
-    unitPrice: basePrice + addOnTotal,
+    _id: cart._id,
+    catalogVersion: 3,
+    revision: cart.__v || 0,
+    items,
+    issues,
+    comboSuggestions: [],
   };
-};
-const lineMatches = (entry, { productId, optionName, specialInstructions, addOnsKey }) =>
-  entry.product.toString() === productId &&
-  (entry.optionName || "") === optionName &&
-  (entry.specialInstructions || "") === specialInstructions &&
-  (entry.addOnsKey || "") === addOnsKey;
-
+}
 export const getUserCart = asyncHandler(async (req, res) =>
-  res.json(await cartPayload(await getCart(req.user._id))),
+  res.json(await payload(await load(req.user._id))),
 );
-
+export const replaceCart = asyncHandler(async (req, res) => {
+  const lines = normalizeItems(req.body?.items, true);
+  const cart = await load(req.user._id);
+  await save(cart, lines);
+  res.json(await payload(cart));
+});
 export const addItem = asyncHandler(async (req, res) => {
-  const { productId, quantity = 1, optionName = "" } = req.body;
-  const requestedAddOns = normalizeAddOnRequest(req.body.addOns);
-  const specialInstructions = normalizeSpecialInstructions(
-    req.body.specialInstructions,
-  );
-  if (!Number.isInteger(quantity) || quantity < 1)
-    return res
-      .status(400)
-      .json({ message: "Quantity must be a positive integer" });
-  if (specialInstructions.length > 500)
-    return res
-      .status(400)
-      .json({ message: "Special instructions cannot exceed 500 characters" });
-
-  const product = await Product.findById(productId);
-  if (!product || !product.isAvailable)
-    return res.status(404).json({ message: "Food item is unavailable" });
-  const availability = productAvailability(product);
-  if (!availability.isOrderable)
-    return res
-      .status(400)
-      .json({ message: availability.unavailableReason || "Food item is unavailable right now" });
-  if (product.stock <= 0)
-    return res.status(400).json({ message: "Food item is out of stock" });
-  const choice = selected(product, optionName, requestedAddOns);
-  if (!choice)
-    return res.status(400).json({ message: "Selected option or add-on is invalid" });
-
-  const cart = await getCart(req.user._id);
-  const item = cart.items.find(
-    (entry) => lineMatches(entry, {
-      productId,
-      optionName: choice.optionName,
-      specialInstructions,
-      addOnsKey: choice.addOnsKey,
-    }),
-  );
-  const requestedQuantity =
-    cart.items
-      .filter((entry) => entry.product.toString() === productId)
-      .reduce((sum, entry) => sum + entry.quantity, 0) + quantity;
-  if (requestedQuantity > product.stock)
-    return res
-      .status(400)
-      .json({ message: "Requested quantity exceeds available stock" });
-
-  if (item) item.quantity += quantity;
-  else
-    cart.items.push({
-      product: productId,
-      quantity,
-      specialInstructions,
-      ...choice,
-    });
-  await cart.save();
-  res.status(201).json(await cartPayload(cart));
+  const [line] = normalizeItems([
+    { ...req.body, quantity: req.body?.quantity ?? 1 },
+  ]);
+  const cart = await load(req.user._id);
+  if (cart.$isDefault("catalogVersion"))
+    fail("Replace the old cart first with PUT /api/cart", 409);
+  const lines = normalizeItems([...cart.items.map(intent), line]);
+  await save(cart, lines);
+  res.json(await payload(cart));
 });
-
 export const updateItem = asyncHandler(async (req, res) => {
-  const { quantity, optionName = "" } = req.body;
-  const requestedAddOnsKey =
-    typeof req.body.addOnsKey === "string"
-      ? req.body.addOnsKey
-      : normalizeAddOnRequest(req.body.addOns)
-          .map((entry) => entry.toLowerCase())
-          .sort()
-          .join("|");
-  const specialInstructions = normalizeSpecialInstructions(
-    req.body.specialInstructions,
+  const [line] = normalizeItems([
+    { ...req.body, productId: req.params.productId },
+  ]);
+  const cart = await load(req.user._id);
+  if (cart.$isDefault("catalogVersion"))
+    fail("Replace the old cart first", 409);
+  const lines = cart.items.map(intent);
+  const index = lines.findIndex(
+    (row) =>
+      row.productId === line.productId && row.variantId === line.variantId,
   );
-  if (!Number.isInteger(quantity) || quantity < 1)
-    return res
-      .status(400)
-      .json({ message: "Quantity must be a positive integer" });
-  const cart = await getCart(req.user._id);
-  const item = cart.items.find(
-    (entry) => lineMatches(entry, {
-      productId: req.params.productId,
-      optionName,
-      specialInstructions,
-      addOnsKey: requestedAddOnsKey,
-    }),
-  );
-  if (!item) return res.status(404).json({ message: "Cart item not found" });
-
-  const product = await Product.findById(req.params.productId);
-  if (!product || !product.isAvailable)
-    return res.status(404).json({ message: "Food item is unavailable" });
-  const availability = productAvailability(product);
-  if (!availability.isOrderable)
-    return res
-      .status(400)
-      .json({ message: availability.unavailableReason || "Food item is unavailable right now" });
-  if (product.stock <= 0)
-    return res.status(400).json({ message: "Food item is out of stock" });
-
-  const requestedQuantity =
-    cart.items
-      .filter((entry) => entry.product.toString() === req.params.productId)
-      .reduce((sum, entry) => sum + entry.quantity, 0) -
-    item.quantity +
-    quantity;
-  if (requestedQuantity > product.stock)
-    return res
-      .status(400)
-      .json({ message: "Requested quantity exceeds available stock" });
-
-  item.quantity = quantity;
-  await cart.save();
-  res.json(await cartPayload(cart));
+  if (index < 0) fail("Cart line not found", 404);
+  lines[index] = line;
+  await save(cart, lines);
+  res.json(await payload(cart));
 });
-
 export const removeItem = asyncHandler(async (req, res) => {
-  const cart = await getCart(req.user._id);
-  const optionName = req.query.optionName || "";
-  const requestedAddOnsKey = typeof req.query.addOnsKey === "string" ? req.query.addOnsKey : "";
-  const specialInstructions = normalizeSpecialInstructions(
-    req.query.specialInstructions,
+  if (
+    !objectId(req.params.productId) ||
+    (req.query.variantId && !objectId(req.query.variantId))
+  )
+    fail("Invalid product or variant ID");
+  const cart = await load(req.user._id);
+  if (cart.$isDefault("catalogVersion"))
+    fail("Replace the old cart first", 409);
+  await save(
+    cart,
+    cart.items
+      .map(intent)
+      .filter(
+        (line) =>
+          !(
+            line.productId === req.params.productId.toLowerCase() &&
+            line.variantId === (req.query.variantId?.toLowerCase() || null)
+          ),
+      ),
   );
-  const before = cart.items.length;
-  cart.items = cart.items.filter(
-    (item) =>
-      item.product.toString() !== req.params.productId ||
-      (item.optionName || "") !== optionName ||
-      (item.specialInstructions || "") !== specialInstructions ||
-      (item.addOnsKey || "") !== requestedAddOnsKey,
-  );
-  if (before === cart.items.length)
-    return res.status(404).json({ message: "Cart item not found" });
-  await cart.save();
-  res.json(await cartPayload(cart));
+  res.json(await payload(cart));
+});
+export const clearCart = asyncHandler(async (req, res) => {
+  const cart = await load(req.user._id);
+  await save(cart, []);
+  res.json(await payload(cart));
 });
 
-export const clearCart = asyncHandler(async (req, res) => {
-  const cart = await getCart(req.user._id);
-  cart.items = [];
-  await cart.save();
-  res.json(await cartPayload(cart));
+// Only clear the exact saved cart revision quoted for this confirmed order.
+export const clearCheckedOutCart = asyncHandler(async (req, res) => {
+  const { orderId, revision } = req.body || {};
+  if (!objectId(orderId) || !Number.isSafeInteger(revision) || revision < 0)
+    fail("Invalid checkout cart reference");
+  const order = await Order.findOne({
+    _id: orderId,
+    user: req.user._id,
+    checkoutVersion: 3,
+  })
+    .select("items")
+    .lean();
+  if (!order) fail("Order not found", 404);
+  const cart = await Cart.findOne({
+    user: req.user._id,
+    catalogVersion: 3,
+    __v: revision,
+  }).lean();
+  if (!cart) return res.json({ cleared: false });
+  const canonical = (items) =>
+    JSON.stringify(
+      normalizeItems(
+        items.map((item) => ({
+          productId: String(item.product),
+          variantId: item.variantId ? String(item.variantId) : null,
+          quantity: item.quantity,
+        })),
+        true,
+      ),
+    );
+  if (canonical(cart.items) !== canonical(order.items))
+    return res.json({ cleared: false });
+  const result = await Cart.updateOne(
+    { _id: cart._id, user: req.user._id, __v: revision },
+    { $set: { items: [] }, $inc: { __v: 1 } },
+  );
+  res.json({ cleared: result.modifiedCount === 1 });
 });

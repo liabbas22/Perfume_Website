@@ -38,7 +38,7 @@ const useProductSearch = (products) => {
   const uniqueProducts = useMemo(
     () => {
       const productsByName = products.reduce((productMap, product) => {
-        const productName = normalize(product.name);
+        const productName = product.id || product.slug;
 
         if (!productMap.has(productName)) {
           productMap.set(productName, product);

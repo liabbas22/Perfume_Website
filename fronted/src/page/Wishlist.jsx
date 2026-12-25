@@ -1,3 +1,5 @@
+import { useCatalog } from "../context/CatalogContext";
+import CatalogStatus from "../component/catalog/CatalogStatus";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiHeart } from "react-icons/fi";
@@ -19,6 +21,7 @@ const gridLayouts = {
 };
 
 const Wishlist = () => {
+  const { loading, error, retry } = useCatalog();
   const { addItem } = useCart();
   const {
     clearWishlist,
@@ -54,6 +57,8 @@ const Wishlist = () => {
 
   const closeQuickView = useCallback(() => setIsQuickViewOpen(false), []);
 
+  if (loading || error) return <CatalogStatus loading={loading} error={error} onRetry={retry} />;
+
   return (
     <>
       <main
@@ -76,7 +81,7 @@ const Wishlist = () => {
             </ol>
           </nav>
 
-          <header className="flex flex-col gap-5 border-b border-neutral-200 pb-8 pt-12 sm:flex-row sm:items-end sm:justify-between lg:pb-10 lg:pt-16">
+          <header className="flex flex-col gap-5 pt-12 pb-8 border-b border-neutral-200 sm:flex-row sm:items-end sm:justify-between lg:pb-10 lg:pt-16">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-amber-800">
                 {wishlistPageContent.eyebrow}
@@ -91,7 +96,7 @@ const Wishlist = () => {
 
             {itemCount > 0 && (
               <button
-                className="self-start text-sm font-semibold underline decoration-neutral-300 underline-offset-4 transition-colors hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-4 sm:self-auto"
+                className="self-start text-sm font-semibold underline transition-colors decoration-neutral-300 underline-offset-4 hover:text-amber-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:ring-offset-4 sm:self-auto"
                 onClick={clearWishlist}
                 type="button"
               >
@@ -102,7 +107,7 @@ const Wishlist = () => {
 
           {itemCount > 0 ? (
             <>
-              <div className="flex items-center justify-between gap-4 border-b border-neutral-200 py-5">
+              <div className="flex items-center justify-between gap-4 py-5 border-b border-neutral-200">
                 <span className="text-sm font-semibold uppercase tracking-[0.08em] text-neutral-700">
                   View as
                 </span>
@@ -149,13 +154,13 @@ const Wishlist = () => {
             </>
           ) : (
             <section className="flex min-h-[30rem] flex-col items-center justify-center px-4 py-20 text-center">
-              <span className="flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 text-neutral-950">
-                <FiHeart aria-hidden="true" className="h-8 w-8" />
+              <span className="flex items-center justify-center w-20 h-20 rounded-full bg-neutral-100 text-neutral-950">
+                <FiHeart aria-hidden="true" className="w-8 h-8" />
               </span>
               <h2 className="mt-7 text-3xl font-semibold tracking-[-0.03em]">
                 {wishlistPageContent.emptyTitle}
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-7 text-neutral-500 sm:text-base">
+              <p className="max-w-md mt-3 text-sm leading-7 text-neutral-500 sm:text-base">
                 {wishlistPageContent.emptyDescription}
               </p>
               <Link

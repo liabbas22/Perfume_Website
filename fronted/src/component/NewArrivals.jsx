@@ -1,3 +1,4 @@
+import { useCollectionProducts } from "../context/CatalogContext";
 import React, { useMemo, useRef, useState } from "react";
 import { A11y, Keyboard, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -6,11 +7,11 @@ import "swiper/css";
 import {
   newArrivalSliderCategories,
   newArrivalSliderPromo,
-  newArrivalSliderProducts,
 } from "../data/tempData";
 import NewArrivalSliderCard from "./NewArrivalSliderCard";
 
 const NewArrivals = ({ onAddToCart, onAddToWishlist, onQuickView }) => {
+  const newArrivalSliderProducts = useCollectionProducts("new-arrivals");
   const [activeCategory, setActiveCategory] = useState(
     newArrivalSliderCategories[0].id,
   );
@@ -23,9 +24,9 @@ const NewArrivals = ({ onAddToCart, onAddToWishlist, onQuickView }) => {
   const visibleProducts = useMemo(
     () =>
       newArrivalSliderProducts.filter(
-        (product) => product.categoryId === activeCategory,
+        (product) => ({ perfumes: ["perfume"], "oud-attar": ["attar", "oud-attar"], bakhoor: ["bakhoor", "bakhoor-wood", "electric-burner", "non-electric-burner"] }[activeCategory] || []).includes(product.productType),
       ),
-    [activeCategory],
+    [activeCategory, newArrivalSliderProducts],
   );
 
   const activeCategoryLabel =

@@ -1,3 +1,5 @@
+import { issueEmailAction } from "../services/accountRecovery.js";
+import { validEmail } from "../services/emailSecurity.js";
 import User from "../models/User.js";
 import AdminActivityLog, {
   ADMIN_ACTIVITY_RETENTION_DAYS,
@@ -30,6 +32,7 @@ const payload = (user) => {
     id: user._id,
     name: user.name,
     email: user.email,
+    emailVerifiedAt: user.emailVerifiedAt || null,
     phone: user.phone || "",
     role: user.role,
     isActive: user.isActive !== false,
@@ -122,6 +125,8 @@ const keepSingleDefaultAddress = (user, defaultId = null) => {
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password } = req.body;
+  if (!validEmail(typeof email === "string" ? email.trim() : ""))
+    return res.status(400).json({ message: "Enter a valid email address" });
   if (!name?.trim() || !email?.trim() || !password)
     return res
       .status(400)
@@ -140,6 +145,9 @@ export const register = asyncHandler(async (req, res) => {
     email: normalizedEmail,
     password,
   });
+  // Account creation succeeds even if email is temporarily unavailable.
+  try { await issueEmailAction(user.email, "verify"); }
+  catch { console.error("Verification email could not be queued; customer can resend from profile."); }
   res.status(201).json({ user: payload(user), token: generateToken(user) });
 });
 

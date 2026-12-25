@@ -12,7 +12,7 @@ export async function request(path, { method = "GET", body, token } = {}) {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data.message || "Request could not be completed.");
+    const error = new Error(data.errors?.join("; ") || data.message || "Request could not be completed.");
     error.status = response.status;
     throw error;
   }
@@ -20,6 +20,11 @@ export async function request(path, { method = "GET", body, token } = {}) {
 }
 
 export const adminApi = {
+  getShippingSettings: (token) => request("/settings/shipping", { token }),
+  saveShippingSettings: (body, token) => request("/settings/shipping", { method: "PATCH", body, token }),
+  getTracking: (id, token) => request(`/orders/${id}/tracking`, { token }),
+  bookShipment: (id, body, token) => request(`/orders/${id}/shipments`, { method: "POST", body, token }),
+  updateTracking: (id, shipmentId, body, token) => request(`/orders/${id}/shipments/${shipmentId}/events`, { method: "POST", body, token }),
   login: (email, password) =>
     request("/auth/admin/login", { method: "POST", body: { email, password } }),
   getProfile: (token) => request("/auth/admin/me", { token }),
@@ -34,8 +39,16 @@ export const adminApi = {
     request(`/auth/admin/users/${id}`, { method: "PATCH", body, token }),
   getAdminActivity: (token, limit = 50) =>
     request(`/auth/admin/activity?limit=${encodeURIComponent(limit)}`, { token }),
-  getProducts: (token) => request("/products?limit=100", { token }),
-  getCategories: (token) => request("/categories?all=true", { token }),
+  getProducts: async (token) => {
+    const first = await request("/products/admin?limit=100&page=1", { token });
+    const products = [...first.products];
+    for (let page = 2; page <= first.pagination.pages; page += 1) {
+      const result = await request(`/products/admin?limit=100&page=${page}`, { token });
+      products.push(...result.products);
+    }
+    return { ...first, products };
+  },
+  getCategories: (token) => request("/categories/admin", { token }),
   getOrders: (token, options = {}) => {
     const params =
       typeof options === "string"

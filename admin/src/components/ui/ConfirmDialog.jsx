@@ -1,7 +1,7 @@
 import Button from "./Button";
 import Modal from "./Modal";
 
-export default function ConfirmDialog({ title, message, onCancel, onConfirm }) {
+export default function ConfirmDialog({ title, message, onCancel, onConfirm, confirmLabel = "Delete" }) {
   return (
     <Modal title={title} onClose={onCancel} size="max-w-md">
       <div className="p-6">
@@ -14,7 +14,7 @@ export default function ConfirmDialog({ title, message, onCancel, onConfirm }) {
             Cancel
           </Button>
           <Button variant="danger" onClick={onConfirm}>
-            Delete
+            {confirmLabel}
           </Button>
         </div>
       </div>

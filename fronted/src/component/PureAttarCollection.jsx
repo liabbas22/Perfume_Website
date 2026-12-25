@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { newArrivalProducts } from "../data/tempData";
+import { useCollectionProducts } from "../context/CatalogContext";
 import NewArrivalCard from "./NewArrivalCard";
 
 const INITIAL_PRODUCT_COUNT = 8;
@@ -7,6 +7,7 @@ const PRODUCTS_PER_LOAD = 8;
 const LOAD_DELAY_MS = 650;
 
 const PureAttarCollection = ({ onAddToCart, onAddToWishlist, onQuickView }) => {
+  const newArrivalProducts = useCollectionProducts("oud-attar");
   const [visibleProductCount, setVisibleProductCount] = useState(
     INITIAL_PRODUCT_COUNT,
   );

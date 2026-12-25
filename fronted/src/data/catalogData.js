@@ -1,7 +1,5 @@
 export const catalogSortOptions = [
   { label: "Featured", value: "featured" },
-  { label: "Most relevant", value: "relevant" },
-  { label: "Best selling", value: "best-selling" },
   { label: "Alphabetically, A-Z", value: "name-asc" },
   { label: "Alphabetically, Z-A", value: "name-desc" },
   { label: "Price, low to high", value: "price-asc" },

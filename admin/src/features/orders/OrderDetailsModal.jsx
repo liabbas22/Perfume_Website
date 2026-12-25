@@ -1,3 +1,5 @@
+import FinancePanel from "./FinancePanel";
+import ShipmentPanel from "./ShipmentPanel";
 import Button from "../../components/ui/Button";
 import Modal from "../../components/ui/Modal";
 import ProductThumb from "../../components/ui/ProductThumb";
@@ -8,6 +10,8 @@ import { printKitchenReceipt, printOrderInvoice } from "../../utils/orderPrint";
 
 export default function OrderDetailsModal({
   order,
+  token,
+  onShipmentUpdated,
   riders = [],
   onAssignRider,
   assigning,
@@ -44,8 +48,14 @@ export default function OrderDetailsModal({
   );
 
   return (
-    <Modal title={shortId(order._id)} onClose={onClose} size="max-w-3xl">
+    <Modal
+      title={order.orderNumber || shortId(order._id)}
+      onClose={onClose}
+      size="max-w-3xl"
+    >
       <div className="p-4 sm:p-6">
+        {token && <FinancePanel key={`finance:${order._id}`} order={order} token={token} onUpdated={onShipmentUpdated} />}
+        {token && <ShipmentPanel key={order._id} order={order} token={token} onUpdated={onShipmentUpdated} />}
         <section className="grid gap-3 p-4 border rounded-lg border-slate-200 bg-slate-50 sm:grid-cols-3">
           <div>
             <span className="block text-[11px] font-extrabold uppercase tracking-wide text-slate-500">
@@ -125,7 +135,12 @@ export default function OrderDetailsModal({
             <select
               className="field"
               value={assignedRider?._id || ""}
-              disabled={assigning || order.orderStatus === "cancelled"}
+              disabled={
+                assigning ||
+                (order.shipmentStatus && order.shipmentStatus !== "cancelled") ||
+                order.checkoutVersion !== 3 ||
+                ["cancelled", "delivered"].includes(order.orderStatus)
+              }
               onChange={(event) =>
                 onAssignRider?.(order._id, event.target.value)
               }
@@ -164,7 +179,7 @@ export default function OrderDetailsModal({
               <select
                 className="field"
                 value={order.refundStatus || "not_required"}
-                disabled={updatingOrder}
+                disabled={true}
                 onChange={(event) =>
                   onUpdateOrder?.(order._id, {
                     refundStatus: event.target.value,
@@ -211,7 +226,8 @@ export default function OrderDetailsModal({
                 )}
                 {Number(item.freeQuantity || 0) > 0 && (
                   <small className="block mt-1 text-xs font-bold text-emerald-700">
-                    + {item.freeQuantity} free | prepare x{itemTotalQuantity(item)}
+                    + {item.freeQuantity} free | prepare x
+                    {itemTotalQuantity(item)}
                   </small>
                 )}
                 {item.specialInstructions && (
@@ -240,7 +256,9 @@ export default function OrderDetailsModal({
           {Number(order.discount) > 0 && (
             <>
               <span>Total savings</span>
-              <b className="text-right text-emerald-700">- {money(order.discount)}</b>
+              <b className="text-right text-emerald-700">
+                - {money(order.discount)}
+              </b>
               {order.coupon?.code && (
                 <small className="col-span-2 -mt-1 text-[11px] font-bold text-slate-500">
                   Coupon {order.coupon.code}: - {money(order.coupon.discount)}
@@ -258,7 +276,10 @@ export default function OrderDetailsModal({
                 </small>
               )}
               {offerBreakdown.map((detail, index) => (
-                <small className="col-span-2 -mt-1 grid grid-cols-[1fr_auto] gap-3 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700" key={`${detail.product || detail.productName}-${index}`}>
+                <small
+                  className="col-span-2 -mt-1 grid grid-cols-[1fr_auto] gap-3 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700"
+                  key={`${detail.product || detail.productName}-${index}`}
+                >
                   <span className="truncate">
                     {detail.quantity} x {detail.productName}
                     {Number(detail.freeQuantity || 0) > 0
@@ -286,7 +307,7 @@ export default function OrderDetailsModal({
             className="h-10 px-4"
             onClick={() => printKitchenReceipt(order)}
           >
-            Kitchen receipt
+            Packing slip
           </Button>
           <Button
             className="h-10 px-4"

@@ -9,7 +9,7 @@ export const ADMIN_ROLE_OPTIONS = [
 export const ADMIN_PERMISSION_LABELS = {
   "*": "Full owner access",
   "dashboard:read": "Dashboard overview",
-  "orders:manage": "Orders and kitchen operations",
+  "orders:manage": "Orders and fulfilment",
   "menu:manage": "Menu, products and categories",
   "offers:manage": "Coupons and automatic offers",
   "customers:manage": "Customer profiles",
@@ -59,7 +59,7 @@ export const ORDER_FILTERS = [
   ["all", "All orders"],
   ["today", "Today"],
   ["pending", "Pending"],
-  ["preparing", "Preparing"],
+  ["preparing", "Packing / dispatched"],
   ["delivered", "Delivered"],
   ["cancelled", "Cancelled"],
 ];
@@ -88,33 +88,10 @@ export const navigationItems = [
   ["security", "Security"],
 ];
 
-export const emptyProduct = (category = "") => ({
-  name: "",
-  description: "",
-  price: "",
-  category,
-  image: "",
-  stock: "0",
-  tags: "",
-  isAvailable: true,
-  isFeatured: false,
-  isPopular: false,
-  isComboMeal: false,
-  comboItems: [],
-  displayOrder: "0",
-  addOns: [],
-  availabilitySchedule: {
-    isEnabled: false,
-    days: [],
-    startTime: "",
-    endTime: "",
-    message: "",
-  },
-  options: [],
-});
-
 export const emptyCategory = {
   name: "",
+  slug: "",
+  displayOrder: "0",
   description: "",
   image: "",
   isActive: true,

@@ -1,11 +1,9 @@
+import { useAuth } from "../context/AuthContext";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
-import {
-  leftDrawerVariants,
-  overlayMotion,
-} from "../animation/overlayMotion";
+import { leftDrawerVariants, overlayMotion } from "../animation/overlayMotion";
 import StaticData from "../assets/assets";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
@@ -31,14 +29,7 @@ function CountBadge({ count = 0 }) {
   );
 }
 
-function IconButton({
-  label,
-  children,
-  className = "",
-  count,
-  onClick,
-  to,
-}) {
+function IconButton({ label, children, className = "", count, onClick, to }) {
   const content = (
     <>
       {children}
@@ -146,6 +137,7 @@ function DrawerUtilityLink({ children, label, onClick, to }) {
 }
 
 export default function Navbar() {
+  const { user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { itemCount, openCart } = useCart();
@@ -184,7 +176,7 @@ export default function Navbar() {
     <>
       <header className="sticky top-0 z-50 border-b border-neutral-200/80 bg-white/95 text-neutral-950 backdrop-blur-md">
         {/* <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10 xl:px-12"> */}
-        <div className="mx-auto  px-4 sm:px-6 lg:px-8">
+        <div className="px-4 mx-auto sm:px-6 lg:px-8">
           <div className="grid h-[76px] grid-cols-[1fr_auto_1fr] items-center xl:h-[90px]">
             <div className="hidden justify-self-start xl:block">
               <BrandLogo />
@@ -247,9 +239,9 @@ export default function Navbar() {
                  after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-0 after:bg-current after:transition-[width] after:duration-300
                   after:ease-in-out hover:after:w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 
                   focus-visible:ring-offset-4 focus-visible:after:w-full"
-                to="/sign-in"
+                to={user ? "/account/profile" : "/sign-in"}
               >
-                Sign in
+                {user ? "My account" : "Sign in"}
               </Link>
               <IconButton label="Search" onClick={openSearch}>
                 <SearchIcon />
@@ -282,7 +274,7 @@ export default function Navbar() {
           <motion.div
             animate={{ opacity: 1 }}
             aria-hidden="true"
-            className="overlay-close-cursor fixed inset-0 z-40 bg-black/30 xl:hidden"
+            className="fixed inset-0 z-40 overlay-close-cursor bg-black/30 xl:hidden"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             key="mobile-menu-backdrop"
@@ -304,54 +296,54 @@ export default function Navbar() {
             role="dialog"
             variants={leftDrawerVariants}
           >
-        <div>
-          <div className="flex items-center justify-between bg-black text-white px-6 sm:px-8 py-[23px] md:py-[13px]">
-            <h3 className="text-xl">Menu</h3>
-            <IoClose
-              onClick={closeMenu}
-              className="w-6 h-6 border-2 border-gray-900 rounded-full "
-            ></IoClose>
-          </div>
-          <div className="flex flex-col h-full px-6 pt-3 pb-8 overflow-y-auto sm:px-8">
-            <nav aria-label="Mobile primary navigation">
-              {navigationItems?.map((item) => (
-                <MobileNavLink
-                  item={item}
-                  key={item?.label}
+            <div>
+              <div className="flex items-center justify-between bg-black text-white px-6 sm:px-8 py-[23px] md:py-[13px]">
+                <h3 className="text-xl">Menu</h3>
+                <IoClose
                   onClick={closeMenu}
-                />
-              ))}
-            </nav>
+                  className="w-6 h-6 border-2 border-gray-900 rounded-full "
+                ></IoClose>
+              </div>
+              <div className="flex flex-col h-full px-6 pt-3 pb-8 overflow-y-auto sm:px-8">
+                <nav aria-label="Mobile primary navigation">
+                  {navigationItems?.map((item) => (
+                    <MobileNavLink
+                      item={item}
+                      key={item?.label}
+                      onClick={closeMenu}
+                    />
+                  ))}
+                </nav>
 
-            <nav
-              aria-label="Account navigation"
-              className="absolute bottom-5 border-neutral-200"
-            >
-              <DrawerUtilityLink
-                label="Sign in"
-                onClick={closeMenu}
-                to="/sign-in"
-              >
-                <UserIcon className="h-[20px] w-[20px]" />
-              </DrawerUtilityLink>
+                <nav
+                  aria-label="Account navigation"
+                  className="absolute bottom-5 border-neutral-200"
+                >
+                  <DrawerUtilityLink
+                    label={user ? "My account" : "Sign in"}
+                    onClick={closeMenu}
+                    to={user ? "/account/profile" : "/sign-in"}
+                  >
+                    <UserIcon className="h-[20px] w-[20px]" />
+                  </DrawerUtilityLink>
 
-              <DrawerUtilityLink
-                label="Create an account"
-                onClick={closeMenu}
-                to="/create-account"
-              >
-                <UserPlusIcon className="h-[20px] w-[20px]" />
-              </DrawerUtilityLink>
-              <DrawerUtilityLink
-                label="Wishlist"
-                onClick={closeMenu}
-                to="/wishlist"
-              >
-                <HeartIcon className="h-[20px] w-[20px]" />
-              </DrawerUtilityLink>
-            </nav>
-          </div>
-        </div>
+                  <DrawerUtilityLink
+                    label={user ? "My orders" : "Create an account"}
+                    onClick={closeMenu}
+                    to={user ? "/account/orders" : "/create-account"}
+                  >
+                    <UserPlusIcon className="h-[20px] w-[20px]" />
+                  </DrawerUtilityLink>
+                  <DrawerUtilityLink
+                    label="Wishlist"
+                    onClick={closeMenu}
+                    to="/wishlist"
+                  >
+                    <HeartIcon className="h-[20px] w-[20px]" />
+                  </DrawerUtilityLink>
+                </nav>
+              </div>
+            </div>
           </motion.aside>
         )}
       </AnimatePresence>
